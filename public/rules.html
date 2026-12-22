@@ -21,79 +21,197 @@
 <meta property="og:image:alt" content="Jackpot: four cards of one shape on a card table">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  body { margin: 0; background: radial-gradient(ellipse at 50% 0%, #2a1312 0%, #120908 65%, #0a0504 100%); color: #fbf5e6; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100dvh; }
-  main { max-width: 680px; margin: 0 auto; padding: 28px 20px 60px; }
-  h1, h2 { font-family: Georgia, "Times New Roman", serif; color: #f6d57a; line-height: 1.2; }
-  h1 { font-size: 44px; letter-spacing: 3px; margin: 0 0 4px; text-shadow: 0 0 22px rgba(246,213,122,.28); }
-  h2 { font-size: 24px; margin: 34px 0 8px; border-bottom: 1.5px solid rgba(212,175,95,.4); padding-bottom: 6px; }
-  a { color: #f6d57a; }
-  .go { display: inline-block; background: linear-gradient(180deg, #f6d57a, #c8963e); color: #1a0b09; text-decoration: none; font-weight: 700; padding: 12px 18px; border-radius: 8px; margin: 6px 8px 0 0; }
-  .go.alt { background: rgba(36,17,16,.85); color: #fbf5e6; border: 1.5px solid rgba(212,175,95,.55); padding: 10px 16px; }
-  li { margin: 6px 0; }
-  table { border-collapse: collapse; width: 100%; }
-  td, th { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(212,175,95,.25); vertical-align: top; }
+  :root {
+    --paper: #f3ead3;
+    --tan: #e7dbbb;
+    --ivory: #fffdf6;
+    --ink: #3b1218;
+    --muted: rgba(59, 18, 24, .74);
+    --maroon: #8c1c2b;
+    --line: rgba(59, 18, 24, .18);
+    --head: Georgia, "Times New Roman", serif;
+    --body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--body); }
+  main { max-width: 900px; margin: 0 auto; padding: 28px 20px 64px; display: grid; gap: 28px; }
+
+  /* Hero */
+  .hero { background: var(--ivory); border: 4px double var(--maroon); border-radius: 10px; padding: 28px;
+    display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; align-items: center;
+    box-shadow: 0 8px 24px rgba(59, 18, 24, .08); }
+  .eyebrow { font: 700 11px/1 var(--body); letter-spacing: 2px; text-transform: uppercase; color: var(--maroon); margin: 0 0 8px; }
+  h1 { margin: 0 0 10px; font: 700 44px/1.05 var(--head); letter-spacing: 4px; color: var(--maroon); }
+  .lead { margin: 0 0 18px; font-size: 17px; color: var(--ink); max-width: 44ch; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; }
+  .go { display: inline-block; background: var(--maroon); color: var(--ivory); text-decoration: none; font-weight: 700;
+    padding: 12px 20px; border-radius: 6px; border: 2px solid var(--maroon); }
+  .go.alt { background: transparent; color: var(--maroon); }
+
+  /* Mini fanned Whot hand illustration */
+  .fan-wrap { display: grid; place-items: center; padding: 14px 0 6px; position: relative; }
+  .fan { display: flex; justify-content: center; align-items: center; }
+  .wcard { width: 64px; aspect-ratio: 5 / 7; background: var(--ivory); border: 2px solid var(--maroon); border-radius: 7px;
+    margin: 0 -10px; display: grid; place-items: center; position: relative;
+    box-shadow: 0 4px 10px rgba(59, 18, 24, .18); transform: rotate(var(--r)) translateY(var(--y)); transform-origin: 50% 125%; }
+  .wcard svg { width: 54%; fill: var(--maroon); }
+  .wcard::before, .wcard::after { content: "★"; position: absolute; font-size: 10px; color: var(--maroon); line-height: 1; }
+  .wcard::before { top: 4px; left: 5px; }
+  .wcard::after { bottom: 4px; right: 5px; }
+  .fan-note { margin-top: 24px; font: italic 600 13px var(--head); color: var(--maroon); text-align: center; }
+
+  /* Quick facts strip */
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .fact { background: var(--tan); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; text-align: center; }
+  .fact strong { display: block; font: 700 17px/1.2 var(--head); color: var(--maroon); }
+  .fact span { font-size: 13px; color: var(--muted); }
+
+  /* Section headings */
+  section { display: grid; gap: 14px; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 3px double var(--ink); padding-bottom: 6px; }
+  h2 { margin: 0; font: 700 24px/1.2 var(--head); color: var(--maroon); }
+  .sec-head small { font-size: 13px; color: var(--muted); }
+  h3 { margin: 0 0 6px; font: 700 17px/1.25 var(--head); color: var(--ink); }
+
+  /* Setup 2x2 grid */
+  .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .step { background: var(--ivory); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
+  .num { width: 32px; height: 32px; border-radius: 50%; background: var(--maroon); color: var(--ivory); font: 700 14px/32px var(--head); text-align: center; }
+  .step p { margin: 0; font-size: 15px; color: var(--muted); }
+  .tip { background: var(--tan); border-left: 4px solid var(--maroon); border-radius: 0 8px 8px 0; padding: 12px 16px; font-size: 15px; }
+  .tip b { color: var(--maroon); }
+
+  /* Playing 3-step flow */
+  .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .card-box { background: var(--ivory); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  .card-box p { margin: 0; font-size: 15px; color: var(--muted); }
+  .pill { display: inline-block; font: 700 11px/1 var(--body); letter-spacing: 1px; text-transform: uppercase;
+    background: var(--tan); color: var(--maroon); padding: 4px 8px; border-radius: 999px; margin-bottom: 8px; }
+
+  /* Two calls side-by-side */
+  .calls { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .call { background: var(--ivory); border: 2px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 10px; align-content: start; }
+  .call.jp { border-color: var(--maroon); }
+  .call-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .call-title h3 { margin: 0; font-size: 20px; color: var(--maroon); }
+  .badge { font: 700 11px/1 var(--body); letter-spacing: 1px; text-transform: uppercase; padding: 5px 9px; border-radius: 999px; }
+  .badge.red { background: var(--maroon); color: var(--ivory); }
+  .badge.tan { background: var(--tan); color: var(--ink); }
+  .call ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 15px; }
+  .outcome { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font-size: 14px; }
+  .outcome b { display: block; color: var(--ink); margin-bottom: 2px; }
+
+  /* Footer grid */
+  .bottom { display: grid; grid-template-columns: 1fr 1.2fr; gap: 14px; }
+  .letters { display: flex; gap: 6px; margin: 10px 0 8px; }
+  .letters b { flex: 1; text-align: center; padding: 8px 0; border-radius: 6px; font: 700 20px var(--head);
+    background: var(--tan); color: var(--maroon); border: 1px solid rgba(140, 28, 43, .3); }
+  .bottom ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; color: var(--muted); }
+
+  @media (max-width: 740px) {
+    .hero, .steps, .flow, .calls, .bottom { grid-template-columns: 1fr; }
+    .facts { grid-template-columns: repeat(2, 1fr); }
+    h1 { font-size: 36px; }
+  }
 </style>
 </head>
 <body>
 <main>
-<h1>JACKPOT</h1>
-<p>A card game for teams of two, played with the shapes from a Whot pack. One big screen is the table. Every phone is a hand of cards.</p>
-<p><a class="go" href="/host">Host a game</a><a class="go alt" href="/">Join with a code</a></p>
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Table rules</p>
+      <h1>JACKPOT</h1>
+      <p class="lead">A fast team card game played with Whot shapes. One shared screen is the table; every phone is a private hand of cards.</p>
+      <div class="cta">
+        <a class="go" href="/host">Host a game</a>
+        <a class="go alt" href="/">Join with a code</a>
+      </div>
+    </div>
+    <div class="fan-wrap" aria-hidden="true">
+      <div class="fan">
+        <div class="wcard" style="--r:-14deg;--y:10px"><svg viewBox="0 0 100 100"><polygon points="50,8 61,38 93,38 67,57 77,88 50,69 23,88 33,57 7,38 39,38"/></svg></div>
+        <div class="wcard" style="--r:-5deg;--y:2px"><svg viewBox="0 0 100 100"><polygon points="50,8 61,38 93,38 67,57 77,88 50,69 23,88 33,57 7,38 39,38"/></svg></div>
+        <div class="wcard" style="--r:5deg;--y:2px"><svg viewBox="0 0 100 100"><polygon points="50,8 61,38 93,38 67,57 77,88 50,69 23,88 33,57 7,38 39,38"/></svg></div>
+        <div class="wcard" style="--r:14deg;--y:10px"><svg viewBox="0 0 100 100"><polygon points="50,8 61,38 93,38 67,57 77,88 50,69 23,88 33,57 7,38 39,38"/></svg></div>
+      </div>
+      <div class="fan-note">Collect 4 of a kind · signal your partner</div>
+    </div>
+  </header>
 
-<h2>What you need</h2>
-<ul>
-  <li>One shared screen everyone can see (a laptop or a TV). This is the host screen.</li>
-  <li>A phone for each player.</li>
-  <li>An even number of players, from 4 to 16. You play in pairs.</li>
-</ul>
+  <div class="facts">
+    <div class="fact"><strong>4–16 Players</strong><span>Always in pairs</span></div>
+    <div class="fact"><strong>1 Big Screen</strong><span>Laptop or TV table</span></div>
+    <div class="fact"><strong>1 Phone Each</strong><span>Your private hand</span></div>
+    <div class="fact"><strong>3, 5 or 7 Pts</strong><span>Spell J-A-C-K-P-O-T</span></div>
+  </div>
 
-<h2>Setting up</h2>
-<ol>
-  <li>On the shared screen, open <b>Host a game</b>. It shows a QR code and a five-letter game code.</li>
-  <li>Each player scans the QR code (or opens this site and types the code), enters a name and picks a team. Partners pick the same team.</li>
-  <li>The host chooses how many teams play, how many points win, and how many suspects each team gets.</li>
-  <li>When every team is a complete pair, the host presses Start. Partners are seated opposite each other round the table.</li>
-</ol>
-<p>Before you start, agree a secret sign with your partner: a cough, a scratch of the nose, a word. You will need it.</p>
+  <section>
+    <div class="sec-head">
+      <h2>Setting up</h2>
+      <small>Takes under a minute</small>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><div><h3>Open the host table</h3><p>On a laptop or TV everyone can see, open <b>Host a game</b>. It shows a QR code and a five-letter game code.</p></div></div>
+      <div class="step"><div class="num">2</div><div><h3>Join on your phones</h3><p>Scan the QR code (or type the code on this site), enter your name, and pick a team. Partners pick the same team.</p></div></div>
+      <div class="step"><div class="num">3</div><div><h3>Choose table rules</h3><p>The host sets the number of teams (2 to 8), winning score (3, 5 or 7), and suspects per team.</p></div></div>
+      <div class="step"><div class="num">4</div><div><h3>Start the game</h3><p>Once every team is a complete pair, the host presses <b>Start</b>. Partners sit opposite each other round the table.</p></div></div>
+    </div>
+    <div class="tip"><b>Secret sign:</b> Before round one, quietly agree a natural-looking cue with your partner — a cough, a scratch of the nose, a word. You will need it to tell them when your hand is ready.</div>
+  </section>
 
-<h2>The aim</h2>
-<p>Collect <b>four cards of the same shape</b>, then get your partner to notice and call <b>Jackpot</b> without the other teams catching your sign.</p>
+  <section>
+    <div class="sec-head">
+      <h2>How a round plays</h2>
+      <small>Keep passing until someone completes four of a kind</small>
+    </div>
+    <div class="flow">
+      <div class="card-box"><span class="pill">Step 1</span><h3>Hold 4, pass the 5th</h3><p>Everyone starts with four cards, except one player who holds five. They pick one card to pass to the next seat.</p></div>
+      <div class="card-box"><span class="pill">Step 2</span><h3>Chase one shape</h3><p>Keep the shape you are collecting and pass on the ones you do not want as the extra card travels round the table.</p></div>
+      <div class="card-box"><span class="pill">Step 3</span><h3>Spot the sign</h3><p>The moment you hold four matching cards, give your partner your secret sign without letting the other teams notice.</p></div>
+    </div>
+    <div class="tip"><b>Smart table rules:</b> A card passed straight on by two players in a row is set aside and replaced with a fresh card. At tables of 8 or more, several cards move at once (one for every 4 players) so nobody waits long.</div>
+  </section>
 
-<h2>Playing</h2>
-<ol>
-  <li>Everyone holds four cards. One player holds five.</li>
-  <li>The player with five cards chooses one and passes it to the next seat. That player now has five and does the same. The card travels round the table.</li>
-  <li>Keep the shapes you are collecting and pass on the ones you do not want.</li>
-  <li>If a card is passed straight on by two players in a row, nobody wants it: it is set aside and the next player gets a fresh card instead.</li>
-  <li>At tables of eight or more, several cards move at once so nobody waits long.</li>
-</ol>
+  <section>
+    <div class="sec-head">
+      <h2>The two calls</h2>
+      <small>Score with your partner — or catch an opponent</small>
+    </div>
+    <div class="calls">
+      <div class="call jp">
+        <div class="call-title"><h3>Calling Jackpot</h3><span class="badge red">Score +1 letter</span></div>
+        <ul>
+          <li><b>Partner only:</b> You cannot call Jackpot on your own hand. Only your partner can press <b>JACKPOT</b> when they spot your sign (unless you both hold four at once).</li>
+          <li><b>If you have four of a kind:</b> Your team wins the next letter of <b>J-A-C-K-P-O-T</b>. Three of those four cards are swapped for fresh ones; everyone else keeps their hand.</li>
+          <li><b>If you were wrong:</b> Your team loses a letter. A team with no letters loses one suspect instead.</li>
+        </ul>
+      </div>
+      <div class="call">
+        <div class="call-title"><h3>Calling Suspect</h3><span class="badge tan">Challenge an opponent</span></div>
+        <p style="margin:0;font-size:15px;color:var(--muted)">Think an opponent is holding four of a kind or signalling? Press <b>Suspect</b> and pick them.</p>
+        <div class="outcome"><b>They can show 3 different shapes</b>You were wrong. Only your phone sees those 3 cards, and your team spends 1 suspect.</div>
+        <div class="outcome"><b>They cannot show 3 different shapes</b>Caught! Two of their matching cards are swapped away, and your team keeps its suspect.</div>
+        <p style="margin:0;font-size:14px;color:var(--muted)">After any Suspect call, your team waits until 2 more cards are passed before calling again.</p>
+      </div>
+    </div>
+  </section>
 
-<h2>Calling Jackpot</h2>
-<ul>
-  <li>When you hold four of a kind, give your partner the secret sign. <b>You cannot call it yourself.</b> Only your partner can.</li>
-  <li>Your partner presses <b>JACKPOT</b>. If you really hold four of a kind, your team wins a point: the next letter of J-A-C-K-P-O-T.</li>
-  <li>If you do not, your team loses a letter. A team with no letters loses one of its suspects instead.</li>
-  <li>After a Jackpot, three of the four matching cards are swapped for fresh ones. Nobody else's hand changes.</li>
-</ul>
-
-<h2>Calling Suspect</h2>
-<p>Think an opponent is holding four of a kind and signalling? Press <b>Suspect</b> and pick them.</p>
-<table>
-  <tr><th>If they can show three cards of three different shapes</th><td>You were wrong. Only you see the three cards, and your team uses up one suspect.</td></tr>
-  <tr><th>If they cannot</th><td>You caught them. Two of their matching cards are swapped away, and your team keeps its suspect.</td></tr>
-</table>
-<p>After calling Suspect, your team has to wait until two more cards have been passed before calling it again. When your suspects run out, you cannot call any more.</p>
-
-<h2>Winning</h2>
-<p>The first team to reach the target wins: 3, 5 or 7 points (the whole word JACKPOT), as the host chose.</p>
-
-<h2>Good to know</h2>
-<ul>
-  <li>If your phone sleeps or loses its connection, open the page again. You get your seat and cards back.</li>
-  <li>If a player has walked away, the host can pass a card for them so the table is not stuck.</li>
-  <li>Short of players? The host can add a computer team to make up the numbers.</li>
-  <li>House rules for Jackpot vary from table to table. These are the ones this version plays.</li>
-</ul>
+  <section class="bottom">
+    <div class="card-box">
+      <h3>Winning the game</h3>
+      <p>The first team to spell the target wins — 3 points (<b>JAC</b>), 5 points (<b>JACKP</b>), or all 7 points:</p>
+      <div class="letters" aria-hidden="true"><b>J</b><b>A</b><b>C</b><b>K</b><b>P</b><b>O</b><b>T</b></div>
+      <p style="font-size:14px">House rules for Jackpot vary from table to table; these are the ones built into this version.</p>
+    </div>
+    <div class="card-box">
+      <h3>Keeping the table moving</h3>
+      <ul>
+        <li><b>Phone slept or dropped?</b> Open the page again — you get your exact seat and cards back.</li>
+        <li><b>Someone stepped away?</b> The host can pass a card for an away player so the game never stalls.</li>
+        <li><b>Short of players?</b> The host can add a computer team from the lobby to make up the numbers.</li>
+      </ul>
+    </div>
+  </section>
 </main>
 </body>
 </html>
