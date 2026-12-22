@@ -27,8 +27,8 @@
   body[data-design="B"] { --page: #120908; --text: #fbf5e6; --panel: rgba(36,17,16,.9); --felt: #4f1219; --felt-dark: #120908; --rim: #d4af5f; --cream: #fffdf6; --ink: #1a0b09; --gold: #f6d57a; --red: #8c1c2b; --dim: rgba(251,245,230,.24);
     --head: Georgia, "Times New Roman", serif;
     background: radial-gradient(ellipse at 50% 0%, #2a1312 0%, #120908 62%, #0a0504 100%); }
-  body[data-design="C"] { --page: #1b0a36; --text: #fff; --panel: #3d1a78; --felt: #2b1055; --felt-dark: #1b0a36; --rim: #ffd23f; --cream: #fff; --ink: #1b0a36; --gold: #ffd23f; --red: #ff3d71; --dim: rgba(255,255,255,.22);
-    --font: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif; }
+  body[data-design="C"] { --page: #f3ead3; --text: #3b1218; --panel: #e7dbbb; --felt: #fffdf6; --felt-dark: #f3ead3; --rim: #8c1c2b; --cream: #fffdf6; --ink: #3b1218; --gold: #8c1c2b; --red: #8c1c2b; --dim: rgba(59,18,24,.18);
+    --head: Georgia, "Times New Roman", serif; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body { background: var(--page); color: var(--text); font: 18px/1.4 var(--font); }
@@ -69,7 +69,7 @@
     background: #0d0807 url('/table-velvet.jpg') center / 104% no-repeat;
     box-shadow: 0 18px 48px rgba(0,0,0,.42), inset 0 0 0 2px rgba(212,175,95,.32); }
   body[data-design="B"] .stage { border: 2px solid rgba(212,175,95,.42); border-radius: 18px; }
-  body[data-design="C"] .stage { border-radius: 28px; box-shadow: 0 18px 48px rgba(0,0,0,.55), 0 0 0 4px #ffd23f; }
+  body[data-design="C"] .stage { border: 3px double var(--rim); border-radius: 12px; }
   .felt-center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 34%; text-align: center; color: #fbf5e6;
     text-shadow: 0 2px 10px rgba(0,0,0,.78); pointer-events: auto; z-index: 4; }
   .felt-center .big { font: 800 clamp(20px, 2.3vw, 32px)/1.12 var(--head); color: #f6d57a; }
@@ -124,9 +124,14 @@
   body[data-design="B"] .seat .who { border-radius: 6px; font-family: var(--head); }
   body[data-design="B"] button.primary { background: linear-gradient(180deg, #f6d57a, #c8963e); color: #1a0b09; box-shadow: 0 4px 16px rgba(0,0,0,.4); }
   body[data-design="B"] .reveal .card { border: 2px solid #d4af5f; }
-  body[data-design="C"] .panel, body[data-design="C"] .team { border-radius: 22px; }
-  body[data-design="C"] button.primary { box-shadow: 0 6px 0 #b8901a; border-radius: 18px; }
-  body[data-design="C"] .back { border-radius: 5px; }
+  body[data-design="C"] .qr { border: 3px double var(--rim); border-radius: 6px; }
+  body[data-design="C"] .rail { border: 3px double var(--rim); }
+  body[data-design="C"] select, body[data-design="C"] input { border: 2px solid var(--ink); border-radius: 4px; background-color: var(--cream); color: var(--ink); }
+  body[data-design="C"] select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%233b1218' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); }
+  body[data-design="C"] .panel, body[data-design="C"] .team, body[data-design="C"] button { border-radius: 4px; }
+  body[data-design="C"] .seat .who { border-radius: 6px; font-family: var(--head); }
+  body[data-design="C"] button.primary { color: #fffdf6; }
+  body[data-design="C"] .reveal .card { border: 2px solid var(--rim); }
   /* Not part of any design: the prototype's look switcher. */
   #switch { position: fixed; left: 14px; bottom: 14px; background: #000; color: #fff; border-radius: 999px; padding: 6px; display: flex; align-items: center; gap: 10px; font: 15px system-ui, sans-serif; z-index: 9; box-shadow: 0 4px 16px rgba(0,0,0,.5); }
   #switch button { background: #333; color: #fff; border-radius: 999px; padding: 6px 14px; font-size: 18px; box-shadow: none; }
@@ -149,7 +154,7 @@
 <script>
 let S = null, log = [], banner = null, bannerTimer;
 const app = document.getElementById('app');
-const LOOKS = { A: 'Felt table', B: 'Velvet casino', C: 'Arcade tiles' };
+const LOOKS = { A: 'Felt table', B: 'Velvet casino', C: 'Whot paper' };
 const api = connect('host', (st) => {
   S = st; document.body.dataset.design = S.design;
   document.getElementById('lookName').textContent = `Look ${S.design}: ${LOOKS[S.design]}`;
