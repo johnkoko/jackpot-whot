@@ -1,7 +1,7 @@
 {
   "name": "Jackpot",
   "short_name": "Jackpot",
-  "description": "The Nigerian card game Jackpot, played with Whot shapes. One screen is the table, every phone is a hand.",
+  "description": "The card game Jackpot, played with Whot shapes. One screen is the table, every phone is a hand.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f3ead3",

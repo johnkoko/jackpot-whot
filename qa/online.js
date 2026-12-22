@@ -32,10 +32,22 @@ function findBrowser() {
   const front = await (await fetch(BASE + '/')).text();
   check('front page has a description, icon and preview picture', /name="description"/.test(front) && /rel="icon"/.test(front) && /og:image/.test(front));
 
-  // Host opens a new game and gets a code
+  // Host opens a new game and gets a code (with passcode check when HOST_PASSCODE is set)
+  const PASSCODE = process.env.HOST_PASSCODE || '';
   const hostCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const host = watch(await hostCtx.newPage());
   await host.goto(BASE + '/host');
+  if (PASSCODE) {
+    await host.waitForSelector('#passcode', { timeout: 15000 });
+    check('host screen asks for passcode before opening a room', await host.isVisible('#passcode'));
+    await host.fill('#passcode', '000000');
+    await host.click('#unlock');
+    await host.waitForSelector('.err', { timeout: 15000 });
+    const badText = await host.textContent('.err');
+    check('wrong host passcode is refused', /wrong passcode/i.test(badText), badText);
+    await host.fill('#passcode', PASSCODE);
+    await host.click('#unlock');
+  }
   await host.waitForSelector('.code', { timeout: 15000 });
   const code = (await host.textContent('.code')).trim();
   check('host screen shows a five-character game code', /^[A-Z2-9]{5}$/.test(code), code);

@@ -1,6 +1,6 @@
 # Jackpot
 
-The Nigerian card game Jackpot, played with the shapes from a Whot pack, for people in the same room. One shared screen is the table. Every phone is a hand of cards.
+The card game Jackpot, played with the shapes from a Whot pack, for people in the same room. One shared screen is the table. Every phone is a hand of cards.
 
 **Play it: https://jackpot-whot.pages.dev**
 
@@ -107,3 +107,9 @@ npm run deploy
 ```
 
 `npm run deploy` publishes the rooms first, then the site. `npm run online` runs the online version on your own computer at http://localhost:8799.
+
+To restrict who can start new games online, set a host passcode secret on the rooms Worker (players joining by QR or code never need it):
+
+```
+npx wrangler secret put HOST_PASSCODE -c wrangler.rooms.jsonc
+```

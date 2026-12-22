@@ -1,7 +1,7 @@
 {
   "name": "jackpot",
   "version": "1.0.0",
-  "description": "Jackpot, the Nigerian card game played with Whot shapes: one screen is the table, every phone is a hand",
+  "description": "Jackpot, the card game played with Whot shapes: one screen is the table, every phone is a hand",
   "main": "game.js",
   "scripts": {
     "start": "node server.js",

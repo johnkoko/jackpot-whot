@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jackpot: host a game</title>
-<meta name="description" content="The Nigerian card game Jackpot, played with Whot shapes. One screen is the table, every phone is a hand. Collect four of a kind and let your partner call it.">
+<meta name="description" content="The card game Jackpot, played with Whot shapes. One screen is the table, every phone is a hand. Collect four of a kind and let your partner call it.">
 <meta name="theme-color" content="#8c1c2b">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Jackpot">
 <meta property="og:title" content="Jackpot: host a game">
-<meta property="og:description" content="The Nigerian card game Jackpot, played with Whot shapes. One screen is the table, every phone is a hand. Collect four of a kind and let your partner call it.">
+<meta property="og:description" content="The card game Jackpot, played with Whot shapes. One screen is the table, every phone is a hand. Collect four of a kind and let your partner call it.">
 <meta property="og:image" content="/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -113,10 +113,14 @@
   #switch button { background: #333; color: #fff; border-radius: 999px; padding: 6px 14px; font-size: 18px; box-shadow: none; }
   #log { font-size: 15px; display: grid; gap: 8px; }
   #log div:first-child { font-weight: 700; color: var(--gold); }
+  .gate { max-width: 420px; margin: auto; display: grid; gap: 14px; text-align: center; }
+  .gate input { font: inherit; font-size: 24px; letter-spacing: 6px; text-align: center; padding: 12px; border: 2px solid var(--ink); border-radius: 6px; background: var(--cream); color: var(--ink); }
+  .gate .err { color: var(--red); font-weight: 700; margin: 0; }
+  .gate small { opacity: .8; font-size: 15px; }
   @media (prefers-reduced-motion: reduce) { #fly { transition: none; } .seat.tell .who { animation: none; } }
 </style>
 </head>
-<body>
+<body data-design="B">
 <div id="notice" role="alert"></div>
 <div id="offline" role="status">Connection to the game lost. Trying again.</div>
 <div id="app"></div>
@@ -130,6 +134,7 @@ const LOOKS = { A: 'Felt table', B: 'Whot paper', C: 'Arcade tiles' };
 const api = connect('host', (st) => {
   S = st; document.body.dataset.design = S.design;
   document.getElementById('lookName').textContent = `Look ${S.design}: ${LOOKS[S.design]}`;
+  document.getElementById('switch').style.display = '';
   render();
 }, (e) => {
   if (e.type === 'pass') fly(e.from, e.to);
@@ -139,7 +144,26 @@ const api = connect('host', (st) => {
   banner = e; clearTimeout(bannerTimer);
   bannerTimer = setTimeout(() => { banner = null; render(); }, e.type === 'jackpot' ? 7000 : 4500);
   render();
-}, (err) => notice(err), (up) => document.body.classList.toggle('offline', !up));
+}, (err) => notice(err), (up) => document.body.classList.toggle('offline', !up), (err) => renderGate(err));
+
+function renderGate(err = '') {
+  app.style.gridTemplateColumns = '1fr';
+  document.getElementById('switch').style.display = 'none';
+  app.innerHTML = `<form class="panel gate" id="gate">
+    <h1>JACKPOT</h1>
+    <p style="margin:0">Enter the host passcode to open a new game.</p>
+    <input id="passcode" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Passcode" required autofocus>
+    ${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
+    <button class="primary" id="unlock" type="submit">Open host screen</button>
+    <small>Players joining on phones do not need a passcode. <a href="/rules" target="_blank" rel="noopener" style="color:inherit">How to play</a></small>
+  </form>`;
+  document.getElementById('gate').onsubmit = (e) => {
+    e.preventDefault();
+    const val = document.getElementById('passcode').value.trim();
+    if (val) api.auth(val);
+  };
+  document.getElementById('passcode').focus();
+}
 
 let noticeTimer;
 function notice(text) {

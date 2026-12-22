@@ -8,6 +8,14 @@ import roomLib from './room.js';
 const CODE = /^[A-HJ-NP-Z2-9]{5}$/;
 const IDLE_MS = 24 * 60 * 60 * 1000; // a room nobody has touched for a day is cleared
 
+function sameSecret(a, b) {
+  const x = String(a || ''), y = String(b || '');
+  let diff = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++)
+    diff |= (x.charCodeAt(i) || 0) ^ (y.charCodeAt(i) || 0);
+  return diff === 0;
+}
+
 export class GameRoom extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -60,6 +68,11 @@ export class GameRoom extends DurableObject {
         const key = typeof m.hostKey === 'string' && m.hostKey.length >= 16 && m.hostKey.length <= 64 ? m.hostKey : null;
         // The first host screen to open a code owns that game; its key is what proves it later.
         if (m.role === 'host' && key && !this.hostKey) {
+          const required = this.env && this.env.HOST_PASSCODE ? String(this.env.HOST_PASSCODE) : '';
+          if (required && !sameSecret(m.passcode, required)) {
+            s.send({ t: 'auth', error: m.passcode ? 'Wrong passcode. Try again.' : '' });
+            return server.close(1000, 'passcode required');
+          }
           this.hostKey = key;
           this.ctx.storage.put({ hostKey: key, code: this.code, origin: this.origin });
           this.ctx.storage.setAlarm(Date.now() + IDLE_MS);

@@ -60,9 +60,9 @@ const random = (n) => [...crypto.getRandomValues(new Uint8Array(n))];
 let ROOM = cleanCode(new URLSearchParams(location.search).get('room'));
 
 // onLink(true|false) reports the connection to the game coming and going.
-function connect(role, onState, onEvent, onError, onLink = () => {}) {
-  const api = { send: () => {} };
-  let token = null, hostKey = null;
+function connect(role, onState, onEvent, onError, onLink = () => {}, onAuth = null) {
+  const api = { send: () => {}, auth: () => {} };
+  let token = null, hostKey = null, passcode = '';
   // Testing aid: /?p=2 makes this tab a separate player on the same device.
   const KEY = 'jackpot-token' + (new URLSearchParams(location.search).get('p') || '');
   try {
@@ -78,25 +78,38 @@ function connect(role, onState, onEvent, onError, onLink = () => {}) {
     try {
       hostKey = localStorage.getItem('jackpot-host-' + ROOM);
       if (!hostKey) { hostKey = random(16).map((b) => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('jackpot-host-' + ROOM, hostKey); }
+      passcode = localStorage.getItem('jackpot-host-passcode') || '';
     } catch { hostKey = null; }
   }
   if (ONLINE && ROOM.length !== 5) return api; // the phone page asks for the code first
   let stopped = false;
-  (function open() {
+  function open() {
     const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${ONLINE ? '/ws?room=' + ROOM : ''}`);
     api.send = (m) => { if (ws.readyState !== 1) { onLink(false); return false; } ws.send(JSON.stringify(m)); return true; };
     // A quiet connection gets dropped by the network after a while, so say something every half minute.
     const beat = setInterval(() => { if (ws.readyState === 1) ws.send('{"t":"ping"}'); }, 30000);
-    ws.onopen = () => { onLink(true); api.send({ t: 'hello', role, token, hostKey }); };
+    ws.onopen = () => { onLink(true); api.send({ t: 'hello', role, token, hostKey, passcode }); };
     ws.onmessage = (ev) => {
       const m = JSON.parse(ev.data);
       if (m.t === 'state') onState(m.state);
       if (m.t === 'event') onEvent(m.event);
       if (m.t === 'error') onError(m.error);
+      if (m.t === 'auth') {
+        stopped = true;
+        if (m.error) { passcode = ''; try { localStorage.removeItem('jackpot-host-passcode'); } catch {} }
+        if (onAuth) onAuth(m.error || '');
+      }
       // Nobody is hosting a game with this code: back to the code screen.
       if (m.t === 'noroom') { stopped = true; location.replace('/?nocode=' + ROOM); }
     };
     ws.onclose = () => { clearInterval(beat); if (stopped) return; onLink(false); setTimeout(open, 1000); }; // phones sleep; keep coming back
-  })();
+  }
+  api.auth = (code) => {
+    passcode = String(code || '').trim();
+    try { localStorage.setItem('jackpot-host-passcode', passcode); } catch {}
+    stopped = false;
+    open();
+  };
+  open();
   return api;
 }
