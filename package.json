@@ -1,0 +1,33 @@
+{
+  "name": "jackpot",
+  "version": "1.0.0",
+  "description": "Jackpot, the Nigerian card game played with Whot shapes: one screen is the table, every phone is a hand",
+  "main": "game.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "sim": "node sim-bots.js",
+    "ui-check": "node ui-check.js",
+    "qa": "node qa/journeys.js",
+    "icons": "node tools/make-icons.js",
+    "build": "SITE_URL=${SITE_URL:-https://jackpot-whot.pages.dev} node build.js",
+    "online": "npm run build && wrangler dev -c wrangler.rooms.jsonc --port 8799",
+    "deploy:rooms": "npm run build && wrangler deploy -c wrangler.rooms.jsonc",
+    "deploy:site": "npm run build && wrangler pages deploy --branch main",
+    "deploy": "npm run deploy:rooms && npm run deploy:site"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "wrangler": "^4.177.0"
+  },
+  "private": true,
+  "homepage": "https://jackpot-whot.pages.dev"
+}

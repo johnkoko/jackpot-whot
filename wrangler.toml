@@ -1,0 +1,10 @@
+# The website on Cloudflare Pages. Deploy with: npm run deploy:site
+# The game rooms live in the Worker "jackpot-rooms" (wrangler.rooms.jsonc), which must be deployed first.
+name = "jackpot-whot"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "GameRoom"
+script_name = "jackpot-rooms"

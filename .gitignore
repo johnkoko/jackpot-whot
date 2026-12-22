@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.wrangler/
+.gradespace/
+.DS_Store
+qa/shots/
+qa/last-run.json
+shots/

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jackpot: host a game</title>
+<meta name="description" content="The Nigerian card game Jackpot, played with Whot shapes. One screen is the table, every phone is a hand. Collect four of a kind and let your partner call it.">
+<meta name="theme-color" content="#8c1c2b">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Jackpot">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Jackpot">
+<meta property="og:title" content="Jackpot: host a game">
+<meta property="og:description" content="The Nigerian card game Jackpot, played with Whot shapes. One screen is the table, every phone is a hand. Collect four of a kind and let your partner call it.">
+<meta property="og:image" content="/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Jackpot: four cards of one shape on a card table">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  /* Prototype: three looks, switched with the bar at the bottom. */
+  :root { --page: #1c1917; --text: #fbf5e6; --panel: #292524; --felt: #14532d; --felt-dark: #0e3d21; --rim: #5b3a1e; --cream: #fbf5e6; --ink: #1c1917; --gold: #f5c542; --red: #b3262e; --dim: rgba(255,255,255,.2);
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif; --head: var(--font); }
+  body[data-design="B"] { --page: #f3ead3; --text: #3b1218; --panel: #e7dbbb; --felt: #fffdf6; --felt-dark: #f3ead3; --rim: #8c1c2b; --cream: #fffdf6; --ink: #3b1218; --gold: #8c1c2b; --red: #8c1c2b; --dim: rgba(59,18,24,.18);
+    --head: Georgia, "Times New Roman", serif; }
+  body[data-design="C"] { --page: #1b0a36; --text: #fff; --panel: #3d1a78; --felt: #2b1055; --felt-dark: #1b0a36; --rim: #ffd23f; --cream: #fff; --ink: #1b0a36; --gold: #ffd23f; --red: #ff3d71; --dim: rgba(255,255,255,.22);
+    --font: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--page); color: var(--text); font: 18px/1.4 var(--font); }
+  #app { height: 100dvh; display: grid; grid-template-columns: 1fr 380px; gap: 24px; padding: 24px; }
+  h1 { margin: 0 0 8px; font-family: var(--head); font-size: 44px; letter-spacing: 6px; color: var(--gold); }
+  h2 { margin: 0 0 12px; font-size: 20px; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 14px 20px; cursor: pointer; background: var(--cream); color: var(--ink); }
+  button.primary { background: var(--gold); font-size: 22px; }
+  button.quiet { background: transparent; color: inherit; border: 1px solid currentColor; font-weight: 400; font-size: 15px; padding: 8px 12px; }
+  button:disabled { opacity: .4; cursor: default; }
+  select { font: inherit; padding: 10px; border-radius: 10px; }
+  aside { display: flex; flex-direction: column; gap: 16px; overflow: auto; }
+  .panel { background: var(--panel); border-radius: 16px; padding: 18px; }
+  /* lobby */
+  .lobby { display: grid; grid-template-columns: 250px 1fr 320px; gap: 28px; align-items: start; height: 100%; min-height: 0; }
+  .lobby h1 { font-size: 36px; }
+  .lobby .tablewrap { height: min(100%, 600px); }
+  .lobby .felt { inset: 24% 26%; padding: 4%; }
+  .lobby .felt .big { font-size: 26px; }
+  .lobby .felt p { font-size: 16px; margin: 8px 0 0; }
+  .lobby .seat { width: 150px; }
+  .qr { background: #fff; border-radius: 16px; padding: 12px; }
+  .qr img { display: block; width: 100%; }
+  .url { font: 700 19px var(--head); word-break: break-all; margin-top: 10px; }
+  .url .code { font-size: 34px; letter-spacing: 4px; }
+  .rail { display: grid; gap: 14px; }
+  .rail h2 { margin: 0; }
+  .rail label { display: grid; gap: 4px; font-size: 15px; }
+  .rail select { width: 100%; }
+  .rail .primary { width: 100%; }
+  #blocker { font-weight: 600; }
+  .seat small { display: block; font-size: 13px; margin-top: 4px; }
+  .seat.open .who { background: none !important; color: var(--text); border: 2px dashed; font-weight: 400; font-size: 15px; }
+  .seat .quiet { font-size: 12px; padding: 2px 8px; margin-top: 4px; }
+  .loose { margin-top: 10px; font-size: 15px; }
+  #notice, #offline { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); max-width: 720px; background: #1c1917; color: #fbf5e6; padding: 12px 18px; border-radius: 8px; font-weight: 600; z-index: 10; display: none; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+  body.offline #offline { display: block; }
+  body.offline #app { opacity: .55; }
+  /* table */
+  .tablewrap { position: relative; background: var(--page); border-radius: 24px; min-height: 0; }
+  .felt { position: absolute; inset: 14% 16%; border-radius: 50%; background: var(--felt); border: 14px solid var(--rim); display: grid; place-items: center; text-align: center; padding: 8%; }
+  .felt .big { font: 800 30px var(--head); color: var(--gold); }
+  .seat { position: absolute; transform: translate(-50%, -50%); width: 170px; text-align: center; }
+  .seat .who { display: inline-block; padding: 6px 14px; border-radius: 999px; color: #fff; font-weight: 700; border: 3px solid transparent; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .seat.turn .who { border-color: var(--gold); box-shadow: 0 0 0 4px var(--gold); }
+  .seat.away { opacity: .45; }
+  .many .seat { width: 112px; }
+  .many .seat .who { font-size: 13px; padding: 4px 8px; border-width: 2px; }
+  .many .seat small { font-size: 11px; margin-top: 2px; }
+  .many .back { width: 12px; height: 17px; border-width: 1px; }
+  .many .backs { gap: 2px; margin-top: 3px; }
+  .many.lobby-table .seat .quiet { font-size: 11px; padding: 0 6px; margin-top: 3px; }
+  .many.lobby-table .seat small { display: none; }
+  .many.lobby-table .seat.open small { display: block; }
+  .lobby .tablewrap.many { height: min(100%, 760px); }
+  .backs { display: flex; justify-content: center; gap: 3px; margin-top: 6px; }
+  .back { width: 20px; height: 28px; border-radius: 4px; background: var(--red); border: 2px solid var(--cream); }
+  #fly { position: absolute; width: 34px; height: 48px; border-radius: 6px; background: var(--red); border: 3px solid var(--cream); transform: translate(-50%, -50%); display: none; z-index: 3; transition: left .45s ease-in-out, top .45s ease-in-out; }
+  /* leaderboard */
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 0 12px 14px; border-left: 8px solid; margin-bottom: 10px; }
+  .row small { opacity: .75; }
+  .letters b { display: inline-block; width: 24px; text-align: center; font: 700 24px var(--head); color: var(--dim); }
+  .letters b.lit { color: var(--gold); }
+  .reveal { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+  .reveal .card { width: 60px; aspect-ratio: 5/7; background: var(--cream); border-radius: 8px; padding: 6px; display: grid; place-items: center; }
+  .reveal svg { width: 100%; }
+  .seat.tell .who { animation: wobble .5s ease-in-out infinite; }
+  @keyframes wobble { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+  body[data-design="B"] .qr { border: 3px double var(--rim); border-radius: 6px; }
+  body[data-design="B"] .rail { border: 3px double var(--rim); }
+  body[data-design="B"] select { border: 2px solid var(--ink); border-radius: 4px; background: var(--cream); color: var(--ink); }
+  body[data-design="B"] .felt { border-width: 4px; border-style: double; outline: 2px solid var(--rim); outline-offset: 6px; }
+  body[data-design="B"] .panel, body[data-design="B"] .team, body[data-design="B"] button { border-radius: 4px; }
+  body[data-design="B"] .seat .who { border-radius: 4px; font-family: var(--head); }
+  body[data-design="B"] button.primary { color: #fffdf6; }
+  body[data-design="B"] .reveal .card { border: 2px solid var(--rim); }
+  body[data-design="C"] .felt { border-width: 10px; box-shadow: 0 0 0 10px #ff3d71, 0 0 0 20px #3d1a78; }
+  body[data-design="C"] .panel, body[data-design="C"] .team { border-radius: 22px; }
+  body[data-design="C"] button.primary { box-shadow: 0 6px 0 #b8901a; border-radius: 18px; }
+  body[data-design="C"] .back { border-radius: 6px; }
+  /* Not part of any design: the prototype's look switcher. */
+  #switch { position: fixed; left: 14px; bottom: 14px; background: #000; color: #fff; border-radius: 999px; padding: 6px; display: flex; align-items: center; gap: 10px; font: 15px system-ui, sans-serif; z-index: 9; box-shadow: 0 4px 16px rgba(0,0,0,.5); }
+  #switch button { background: #333; color: #fff; border-radius: 999px; padding: 6px 14px; font-size: 18px; box-shadow: none; }
+  #log { font-size: 15px; display: grid; gap: 8px; }
+  #log div:first-child { font-weight: 700; color: var(--gold); }
+  @media (prefers-reduced-motion: reduce) { #fly { transition: none; } .seat.tell .who { animation: none; } }
+</style>
+</head>
+<body>
+<div id="notice" role="alert"></div>
+<div id="offline" role="status">Connection to the game lost. Trying again.</div>
+<div id="app"></div>
+<div id="switch"><button id="prevLook" aria-label="Previous look">&lsaquo;</button><span id="lookName"></span><button id="nextLook" aria-label="Next look">&rsaquo;</button></div>
+<script src="/config.js"></script>
+<script src="/cards.js"></script>
+<script>
+let S = null, log = [], banner = null, bannerTimer;
+const app = document.getElementById('app');
+const LOOKS = { A: 'Felt table', B: 'Whot paper', C: 'Arcade tiles' };
+const api = connect('host', (st) => {
+  S = st; document.body.dataset.design = S.design;
+  document.getElementById('lookName').textContent = `Look ${S.design}: ${LOOKS[S.design]}`;
+  render();
+}, (e) => {
+  if (e.type === 'pass') fly(e.from, e.to);
+  const text = describe(e);
+  if (!text) return;
+  log.unshift(text); log = log.slice(0, 6);
+  banner = e; clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => { banner = null; render(); }, e.type === 'jackpot' ? 7000 : 4500);
+  render();
+}, (err) => notice(err), (up) => document.body.classList.toggle('offline', !up));
+
+let noticeTimer;
+function notice(text) {
+  const el = document.getElementById('notice');
+  el.textContent = text; el.style.display = 'block';
+  clearTimeout(noticeTimer); noticeTimer = setTimeout(() => (el.style.display = 'none'), 6000);
+}
+
+function cycleLook(step) {
+  const keys = Object.keys(LOOKS);
+  api.send({ t: 'design', design: keys[(keys.indexOf(S.design) + step + keys.length) % keys.length] });
+}
+document.getElementById('prevLook').onclick = () => cycleLook(-1);
+document.getElementById('nextLook').onclick = () => cycleLook(1);
+document.addEventListener('keydown', (e) => {
+  if (!S || e.target.matches('input, select, textarea')) return;
+  if (e.key === 'ArrowLeft') cycleLook(-1);
+  if (e.key === 'ArrowRight') cycleLook(1);
+});
+
+function leaderboard() {
+  const rows = S.teams.filter((t) => t.members.length).sort((a, b) => b.score - a.score || a.team - b.team);
+  return `<div class="panel"><h2>Leaderboard · first to ${LETTERS.slice(0, S.target)}</h2>${rows.map((t) => `
+    <div class="row" style="border-color:${TEAM_COLOURS[t.team]}">
+      <strong>Team ${t.team}</strong><span class="letters">${lettersHtml(t.score, S.target)}</span>
+      <small>${t.members.map(esc).join(' &amp; ')}</small><small>${t.suspects} suspect${t.suspects === 1 ? '' : 's'} left</small>
+    </div>`).join('')}</div>`;
+}
+
+function render() {
+  if (!S) return;
+  if (S.phase === 'lobby') return renderLobby();
+  app.style.gridTemplateColumns = '';
+  const n = S.players.length;
+  const seats = S.players.map((p) => {
+    const [x, y] = pos(p.seat, n);
+    return `<div class="seat ${S.turnIds.includes(p.id) ? 'turn' : ''} ${p.connected ? '' : 'away'} ${p.tell ? 'tell' : ''}" style="left:${x}%;top:${y}%">
+      <span class="who" style="background:${TEAM_COLOURS[p.team]}">${p.seat + 1}. ${esc(p.name)}</span>${p.connected ? '' : '<small>(away)</small>'}
+      <div class="backs">${'<i class="back"></i>'.repeat(p.cards)}</div></div>`;
+  }).join('');
+  const busy = S.turnIds.map((id) => S.players.find((p) => p.id === id));
+  const gone = busy.filter((p) => !p.connected), turn = gone[0] || busy[0] || { name: '', connected: true };
+  const names = (list) => list.map((p) => esc(p.name)).join(list.length === 2 ? ' and ' : ', ');
+  let centre = S.phase === 'over' ? `<div><div class="big">Team ${S.winner} wins!</div><p>${S.teams.find((t) => t.team === S.winner).members.map(esc).join(' &amp; ')}</p></div>`
+    : !turn.connected ? `<div><div class="big">Waiting for ${esc(turn.name)}</div><p>Their phone is away and it is their turn. They can come back by opening the join page and typing the same name, or you can pass a card for them.</p></div>`
+    : `<div><div class="big">Round ${S.round}</div><p>${names(busy)} ${busy.length === 1 ? 'is' : 'are'} choosing a card${S.movers > 1 ? `. ${S.movers} cards are moving round the table.` : ''}</p></div>`;
+  if (banner) centre = `<div><div class="big">${{ jackpot: 'JACKPOT!', 'suspect-right': 'Caught!', 'suspect-wrong': 'Cards shown', 'jackpot-wrong': 'No jackpot' }[banner.type] || `Round ${S.round}`}</div><p>${esc(describe(banner))}</p>
+    ${banner.hand ? `<div class="reveal">${banner.hand.map((c) => `<div class="card">${shapeSvg(c.shape)}</div>`).join('')}</div>` : ''}</div>`;
+  app.innerHTML = `<div class="tablewrap ${n > 8 ? 'many' : ''}" id="table"><div class="felt">${centre}</div>${seats}<i id="fly"></i></div>
+    <aside>${leaderboard()}
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${S.phase === 'playing' ? gone.map((p, i) => `<button ${i ? '' : 'id="passfor"'} data-passfor="${p.id}">Pass a card for ${esc(p.name)}</button>`).join('') : ''}
+        ${S.phase === 'playing' ? '<button class="quiet" id="redeal">Stuck? Deal new hands</button>' : ''}
+        <button class="${S.phase === 'over' ? '' : 'quiet'}" id="reset">${S.phase === 'over' ? 'Play again (back to lobby)' : 'End game'}</button></div>
+      <div class="panel"><h2>What happened</h2><div id="log">${log.map((l) => `<div>${esc(l)}</div>`).join('') || '<div>Nothing yet.</div>'}</div></div>
+    </aside>`;
+  app.querySelectorAll('[data-passfor]').forEach((b) => (b.onclick = () => api.send({ t: 'passfor', id: b.dataset.passfor })));
+  const rd = document.getElementById('redeal');
+  if (rd) rd.onclick = () => confirm('Deal everyone new hands? Nobody scores.') && api.send({ t: 'redeal' });
+  document.getElementById('reset').onclick = () => (S.phase === 'over' || confirm('End this game and go back to the lobby?')) && api.send({ t: 'reset' });
+}
+
+// Seat 1 at the top, then clockwise. Returned as percentages of the table area.
+function pos(seat, n, rx = 42, ry = 42) {
+  const a = -Math.PI / 2 + (seat / n) * 2 * Math.PI;
+  return [50 + rx * Math.cos(a), 50 + ry * Math.sin(a)];
+}
+
+function fly(fromId, toId) {
+  const el = document.getElementById('fly');
+  if (!el || !S) return;
+  const n = S.players.length, a = S.players.find((p) => p.id === fromId), b = S.players.find((p) => p.id === toId);
+  if (!a || !b) return;
+  const [x1, y1] = pos(a.seat, n), [x2, y2] = pos(b.seat, n);
+  el.style.transition = 'none'; el.style.left = x1 + '%'; el.style.top = y1 + '%'; el.style.display = 'block';
+  el.getBoundingClientRect(); // apply the start position before animating
+  el.style.transition = ''; el.style.left = x2 + '%'; el.style.top = y2 + '%';
+  setTimeout(() => { const f = document.getElementById('fly'); if (f) f.style.display = 'none'; }, 480);
+}
+
+function renderLobby() {
+  // Players joining must not shut a setup menu the host has open: draw again when it closes.
+  if (document.activeElement && document.activeElement.matches('[data-setup]')) return;
+  const opt = (key, list, label) => `<select data-setup="${key}" ${key === 'target' ? 'id="target"' : ''}>${list.map((n) => `<option value="${n}" ${n === S.setup[key] ? 'selected' : ''}>${label(n)}</option>`).join('')}</select>`;
+  app.style.gridTemplateColumns = '1fr';
+  const n = S.seats.length, seated = S.seats.filter((x) => x.id).length;
+  const size = (team) => S.players.filter((p) => p.team === team).length;
+  // The table as it will be: numbered seats, partners opposite, open seats dashed.
+  const seats = S.seats.map((x) => {
+    const [px, py] = pos(x.seat, n, 39, 40), p = S.players.find((q) => q.id === x.id), c = TEAM_COLOURS[x.team];
+    return p ? `<div class="seat" style="left:${px}%;top:${py}%"><span class="who" style="background:${c}">${x.seat + 1}. ${esc(p.name)}</span>
+        <small>Team ${x.team} · ${size(x.team) === 2 ? 'pair complete' : 'needs a partner'}</small>
+        <button class="quiet" data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">Remove</button></div>`
+      : `<div class="seat open" style="left:${px}%;top:${py}%"><span class="who" style="border-color:${c}">${x.seat + 1}. Open seat</span>
+        <small>Team ${x.team} · ${size(x.team) ? 'needs a partner' : 'empty'}</small></div>`;
+  }).join('');
+  const loose = S.players.filter((p) => !p.team);
+  const hasBots = S.players.some((p) => p.bot);
+  app.innerHTML = `<div class="lobby">
+    <div><h1>JACKPOT</h1><div class="qr"><img src="/qr.svg${S.code ? `?room=${S.code}` : ''}" alt="QR code to join"></div><div class="url">${S.code ? `${esc(location.host)}<br>Code <b class="code">${esc(S.code)}</b>` : esc(S.joinUrl.replace('http://', '').replace(/\/$/, ''))}</div>
+      <p style="font-size:15px">${S.code ? 'Scan with your phone camera, or open the address and type the code.' : 'Scan with your phone camera. Your phone must be on the same Wi-Fi as this screen.'}</p>
+      <p style="font-size:15px"><a href="/rules" target="_blank" rel="noopener" style="color:inherit">How to play</a></p></div>
+    <div class="tablewrap lobby-table ${n > 8 ? 'many' : ''}" id="table"><div class="felt"><div><div class="big">${seated} of ${n} seated</div>
+      <p>Partners pick the same team and sit opposite each other.${n > 7 ? ` At this size ${Math.floor(n / 4)} cards move round the table at once.` : ''}</p>
+      ${loose.length ? `<div class="loose">No team yet: ${loose.map((p) => `${esc(p.name)} <button class="quiet" data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">Remove</button>`).join(' ')}</div>` : ''}</div></div>${seats}</div>
+    <div class="panel rail"><h2>Game setup</h2>
+      <label>Teams ${opt('teams', [2, 3, 4, 5, 6, 7, 8], (k) => `${k} teams (${k * 2} players)`)}</label>
+      <label>Play to ${opt('target', [3, 5, 7], (k) => `${k} points (${LETTERS.slice(0, k)})`)}</label>
+      <label>Suspects per team ${opt('suspects', [0, 1, 2, 3, 5], (k) => (k ? `${k}` : 'None'))}</label>
+      ${hasBots ? '' : S.teams.filter((t) => !t.members.length).map((t) => `<button class="quiet" data-bots="${t.team}">Add computer players to Team ${t.team}</button>`).join('')}
+      <button class="primary" id="start" ${S.blocker ? 'disabled' : ''}>Start game</button>
+      <span id="blocker">${S.blocker ? esc(S.blocker) : 'Every pair is complete. Ready to start.'}</span></div></div>`;
+  document.getElementById('start').onclick = () => api.send({ t: 'start' });
+  app.querySelectorAll('[data-setup]').forEach((el) => {
+    el.onchange = () => { api.send({ t: 'setup', [el.dataset.setup]: Number(el.value) }); el.blur(); };
+    el.onblur = () => setTimeout(render, 0);
+  });
+  app.querySelectorAll('[data-bots]').forEach((b) => (b.onclick = () => api.send({ t: 'bots', team: Number(b.dataset.bots) })));
+  app.querySelectorAll('[data-kick]').forEach((b) => (b.onclick = () => api.send({ t: 'kick', id: b.dataset.kick })));
+}
+</script>
+</body>
+</html>
