@@ -39,7 +39,9 @@
   button.primary { background: var(--gold); font-size: 22px; }
   button.quiet { background: transparent; color: inherit; border: 1px solid currentColor; font-weight: 400; font-size: 15px; padding: 8px 12px; }
   button:disabled { opacity: .4; cursor: default; }
-  select { font: inherit; padding: 10px; border-radius: 10px; }
+  select { font: inherit; padding: 10px 38px 10px 14px; border-radius: 10px; appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231c1917' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center; }
   aside { display: flex; flex-direction: column; gap: 16px; overflow: auto; }
   .panel { background: var(--panel); border-radius: 16px; padding: 18px; }
   /* lobby */
@@ -115,7 +117,8 @@
   body[data-design="B"] h1 { text-shadow: 0 0 22px rgba(246,213,122,.28); }
   body[data-design="B"] .qr { border: 2px solid rgba(212,175,95,.65); border-radius: 10px; box-shadow: 0 10px 28px rgba(0,0,0,.45); }
   body[data-design="B"] .panel, body[data-design="B"] .rail { border: 1px solid rgba(212,175,95,.32); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.38); }
-  body[data-design="B"] select, body[data-design="B"] input { border: 1.5px solid rgba(212,175,95,.48); border-radius: 8px; background: #1a0d0c; color: #fbf5e6; }
+  body[data-design="B"] select, body[data-design="B"] input { border: 1.5px solid rgba(212,175,95,.48); border-radius: 8px; background-color: #1a0d0c; color: #fbf5e6; }
+  body[data-design="B"] select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23f6d57a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); }
   body[data-design="B"] button { border-radius: 8px; }
   body[data-design="B"] button.quiet { border-color: rgba(212,175,95,.45); color: #fbf5e6; }
   body[data-design="B"] .seat .who { border-radius: 6px; font-family: var(--head); }
