@@ -31,6 +31,7 @@ const files = {
   '/icon.svg': ['icon.svg', 'image/svg+xml'], '/icon-180.png': ['icon-180.png', 'image/png'],
   '/icon-192.png': ['icon-192.png', 'image/png'], '/icon-512.png': ['icon-512.png', 'image/png'],
   '/share.png': ['share.png', 'image/png'], '/site.webmanifest': ['site.webmanifest', 'application/manifest+json'],
+  '/table-velvet.jpg': ['table-velvet.jpg', 'image/jpeg'], '/chair.png': ['chair.png', 'image/png'],
 };
 const server = http.createServer(async (req, res) => {
   const url = req.url.split('?')[0];

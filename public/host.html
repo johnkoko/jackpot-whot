@@ -42,13 +42,9 @@
   aside { display: flex; flex-direction: column; gap: 16px; overflow: auto; }
   .panel { background: var(--panel); border-radius: 16px; padding: 18px; }
   /* lobby */
-  .lobby { display: grid; grid-template-columns: 250px 1fr 320px; gap: 28px; align-items: start; height: 100%; min-height: 0; }
+  .lobby { display: grid; grid-template-columns: 240px 1fr 310px; gap: 24px; align-items: center; height: 100%; min-height: 0; }
   .lobby h1 { font-size: 36px; }
-  .lobby .tablewrap { height: min(100%, 600px); }
-  .lobby .felt { inset: 24% 26%; padding: 4%; }
-  .lobby .felt .big { font-size: 26px; }
-  .lobby .felt p { font-size: 16px; margin: 8px 0 0; }
-  .lobby .seat { width: 150px; }
+  .lobby .tablewrap { height: min(100%, 720px); }
   .qr { background: #fff; border-radius: 16px; padding: 12px; }
   .qr img { display: block; width: 100%; }
   .url { font: 700 19px var(--head); word-break: break-all; margin-top: 10px; }
@@ -59,33 +55,52 @@
   .rail select { width: 100%; }
   .rail .primary { width: 100%; }
   #blocker { font-weight: 600; }
-  .seat small { display: block; font-size: 13px; margin-top: 4px; }
-  .seat.open .who { background: none !important; color: var(--text); border: 2px dashed; font-weight: 400; font-size: 15px; }
-  .seat .quiet { font-size: 12px; padding: 2px 8px; margin-top: 4px; }
-  .loose { margin-top: 10px; font-size: 15px; }
+  .loose { margin-top: 8px; font-size: 13px; color: #f6e7c8; }
+  .loose .quiet { font-size: 11px; padding: 2px 7px; border-color: rgba(251,245,230,.55); color: #fbf5e6; }
   #notice, #offline { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); max-width: 720px; background: #1c1917; color: #fbf5e6; padding: 12px 18px; border-radius: 8px; font-weight: 600; z-index: 10; display: none; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
   body.offline #offline { display: block; }
   body.offline #app { opacity: .55; }
-  /* table */
-  .tablewrap { position: relative; background: var(--page); border-radius: 24px; min-height: 0; }
-  .felt { position: absolute; inset: 14% 16%; border-radius: 50%; background: var(--felt); border: 14px solid var(--rim); display: grid; place-items: center; text-align: center; padding: 8%; }
-  .felt .big { font: 800 30px var(--head); color: var(--gold); }
-  .seat { position: absolute; transform: translate(-50%, -50%); width: 170px; text-align: center; }
-  .seat .who { display: inline-block; padding: 6px 14px; border-radius: 999px; color: #fff; font-weight: 700; border: 3px solid transparent; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .seat.turn .who { border-color: var(--gold); box-shadow: 0 0 0 4px var(--gold); }
-  .seat.away { opacity: .45; }
-  .many .seat { width: 112px; }
-  .many .seat .who { font-size: 13px; padding: 4px 8px; border-width: 2px; }
-  .many .seat small { font-size: 11px; margin-top: 2px; }
-  .many .back { width: 12px; height: 17px; border-width: 1px; }
-  .many .backs { gap: 2px; margin-top: 3px; }
-  .many.lobby-table .seat .quiet { font-size: 11px; padding: 0 6px; margin-top: 3px; }
+  /* dynamic velvet table & leather seats */
+  .tablewrap { position: relative; display: grid; place-items: center; min-height: 0; height: 100%; width: 100%; }
+  .stage { position: relative; aspect-ratio: 1 / 1; height: 100%; max-width: 100%; max-height: 100%; border-radius: 26px; overflow: hidden;
+    background: #0d0807 url('/table-velvet.jpg') center / 104% no-repeat;
+    box-shadow: 0 18px 48px rgba(0,0,0,.42), inset 0 0 0 2px rgba(212,175,95,.32); }
+  body[data-design="B"] .stage { border: 3px double var(--rim); border-radius: 12px; }
+  body[data-design="C"] .stage { border-radius: 28px; box-shadow: 0 18px 48px rgba(0,0,0,.55), 0 0 0 4px #ffd23f; }
+  .felt-center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 34%; text-align: center; color: #fbf5e6;
+    text-shadow: 0 2px 10px rgba(0,0,0,.78); pointer-events: auto; z-index: 4; }
+  .felt-center .big { font: 800 clamp(20px, 2.3vw, 32px)/1.12 var(--head); color: #f6d57a; }
+  .felt-center p { font-size: clamp(12px, 1.15vw, 15px); margin: 6px 0 0; color: rgba(251,245,230,.92); }
+  .chair-slot { position: absolute; width: var(--chair, 15%); aspect-ratio: 1 / 1; transform: translate(-50%, -50%) rotate(var(--deg));
+    transition: left .45s cubic-bezier(.22,1,.36,1), top .45s cubic-bezier(.22,1,.36,1), opacity .35s, filter .35s; pointer-events: none; z-index: 2; }
+  .chair-slot img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(0,0,0,.78)); }
+  .chair-slot.open { opacity: .48; filter: saturate(.65) brightness(.85); }
+  .chair-slot.away { opacity: .42; filter: grayscale(.45); }
+  .chair-slot.turn::before { content: ''; position: absolute; inset: -16%; border-radius: 50%;
+    background: radial-gradient(circle, rgba(246,213,122,.55) 0%, rgba(246,213,122,0) 68%); z-index: -1; animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.08); opacity: .75; } }
+  .hand-felt { position: absolute; transform: translate(-50%, -50%) rotate(var(--deg)); display: flex; justify-content: center; z-index: 3; pointer-events: none; }
+  .hand-felt .back { width: var(--card-w, 20px); height: var(--card-h, 28px); margin: 0 -4px; border-radius: 4px;
+    background: linear-gradient(145deg, #5e3b7e, #361c52); border: 1.5px solid #f7efe0;
+    box-shadow: 0 3px 6px rgba(0,0,0,.55); transform: rotate(var(--fan, 0deg)); transform-origin: 50% 130%; }
+  .hand-felt .back::after { content: ''; display: block; width: 52%; height: 52%; margin: 24% auto 0; border: 1px solid rgba(246,213,122,.7); transform: rotate(45deg); }
+  .seat { position: absolute; transform: translate(-50%, -50%); width: 132px; text-align: center; z-index: 5; transition: left .4s, top .4s, opacity .3s; }
+  .seat .who { display: inline-block; padding: 5px 12px; border-radius: 999px; color: #fff; font-weight: 700; font-size: 14px;
+    border: 2px solid rgba(255,255,255,.35); box-shadow: 0 4px 12px rgba(0,0,0,.6); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .seat.turn .who { border-color: #f6d57a; box-shadow: 0 0 0 3px #f6d57a, 0 6px 16px rgba(0,0,0,.7); }
+  .seat.away { opacity: .6; }
+  .seat small { display: block; font-size: 11px; margin-top: 2px; color: #f6e7c8; text-shadow: 0 1px 4px rgba(0,0,0,.95); }
+  .seat.open .who { background: rgba(18,10,9,.78) !important; color: #f6e7c8; border: 1.5px dashed; font-weight: 500; font-size: 13px; backdrop-filter: blur(2px); }
+  .seat .quiet { font-size: 11px; padding: 2px 8px; margin-top: 3px; background: rgba(18,10,9,.78); color: #fbf5e6; border-color: rgba(251,245,230,.5); }
+  .many .seat { width: 104px; }
+  .many .seat .who { font-size: 12px; padding: 3px 7px; }
+  .many .seat small { font-size: 10px; }
+  .many.lobby-table .seat .quiet { font-size: 10px; padding: 1px 6px; margin-top: 2px; }
   .many.lobby-table .seat small { display: none; }
   .many.lobby-table .seat.open small { display: block; }
-  .lobby .tablewrap.many { height: min(100%, 760px); }
-  .backs { display: flex; justify-content: center; gap: 3px; margin-top: 6px; }
-  .back { width: 20px; height: 28px; border-radius: 4px; background: var(--red); border: 2px solid var(--cream); }
-  #fly { position: absolute; width: 34px; height: 48px; border-radius: 6px; background: var(--red); border: 3px solid var(--cream); transform: translate(-50%, -50%); display: none; z-index: 3; transition: left .45s ease-in-out, top .45s ease-in-out; }
+  #fly { position: absolute; width: 28px; height: 40px; border-radius: 5px; background: linear-gradient(145deg, #5e3b7e, #361c52);
+    border: 2px solid #f7efe0; box-shadow: 0 8px 18px rgba(0,0,0,.65); transform: translate(-50%, -50%); display: none; z-index: 6;
+    transition: left .45s ease-in-out, top .45s ease-in-out; }
   /* leaderboard */
   .row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 0 12px 14px; border-left: 8px solid; margin-bottom: 10px; }
   .row small { opacity: .75; }
@@ -99,15 +114,13 @@
   body[data-design="B"] .qr { border: 3px double var(--rim); border-radius: 6px; }
   body[data-design="B"] .rail { border: 3px double var(--rim); }
   body[data-design="B"] select { border: 2px solid var(--ink); border-radius: 4px; background: var(--cream); color: var(--ink); }
-  body[data-design="B"] .felt { border-width: 4px; border-style: double; outline: 2px solid var(--rim); outline-offset: 6px; }
   body[data-design="B"] .panel, body[data-design="B"] .team, body[data-design="B"] button { border-radius: 4px; }
-  body[data-design="B"] .seat .who { border-radius: 4px; font-family: var(--head); }
+  body[data-design="B"] .seat .who { border-radius: 6px; font-family: var(--head); }
   body[data-design="B"] button.primary { color: #fffdf6; }
   body[data-design="B"] .reveal .card { border: 2px solid var(--rim); }
-  body[data-design="C"] .felt { border-width: 10px; box-shadow: 0 0 0 10px #ff3d71, 0 0 0 20px #3d1a78; }
   body[data-design="C"] .panel, body[data-design="C"] .team { border-radius: 22px; }
   body[data-design="C"] button.primary { box-shadow: 0 6px 0 #b8901a; border-radius: 18px; }
-  body[data-design="C"] .back { border-radius: 6px; }
+  body[data-design="C"] .back { border-radius: 5px; }
   /* Not part of any design: the prototype's look switcher. */
   #switch { position: fixed; left: 14px; bottom: 14px; background: #000; color: #fff; border-radius: 999px; padding: 6px; display: flex; align-items: center; gap: 10px; font: 15px system-ui, sans-serif; z-index: 9; box-shadow: 0 4px 16px rgba(0,0,0,.5); }
   #switch button { background: #333; color: #fff; border-radius: 999px; padding: 6px 14px; font-size: 18px; box-shadow: none; }
@@ -193,16 +206,38 @@ function leaderboard() {
     </div>`).join('')}</div>`;
 }
 
+function chairSize(n) {
+  return n <= 6 ? '15%' : n <= 8 ? '13%' : n <= 12 ? '10.5%' : '8.8%';
+}
+
+function fanCards(count, n) {
+  const cw = n <= 8 ? 19 : n <= 12 ? 14 : 11;
+  const ch = Math.round(cw * 1.4);
+  const spread = count > 1 ? Math.min(24, (count - 1) * 6.5) : 0;
+  return Array.from({ length: count }, (_, i) => {
+    const fan = count > 1 ? -spread / 2 + (spread * i) / (count - 1) : 0;
+    return `<i class="back" style="--card-w:${cw}px;--card-h:${ch}px;--fan:${fan.toFixed(1)}deg"></i>`;
+  }).join('');
+}
+
 function render() {
   if (!S) return;
   if (S.phase === 'lobby') return renderLobby();
   app.style.gridTemplateColumns = '';
-  const n = S.players.length;
+  const n = S.players.length, cSize = chairSize(n);
+  const chairs = S.players.map((p) => {
+    const deg = (p.seat / n) * 360;
+    const r = p.connected ? 33.5 : 35.5;
+    const [cx, cy] = pos(p.seat, n, r, r);
+    const [hx, hy] = pos(p.seat, n, 21, 21);
+    const isTurn = S.turnIds.includes(p.id);
+    return `<div class="chair-slot ${isTurn ? 'turn' : ''} ${p.connected ? '' : 'away'}" style="left:${cx}%;top:${cy}%;--deg:${deg}deg;--chair:${cSize}"><img src="/chair.png" alt=""></div>
+      <div class="hand-felt backs" style="left:${hx}%;top:${hy}%;--deg:${deg}deg">${fanCards(p.cards, n)}</div>`;
+  }).join('');
   const seats = S.players.map((p) => {
-    const [x, y] = pos(p.seat, n);
+    const [x, y] = pos(p.seat, n, 41, 41);
     return `<div class="seat ${S.turnIds.includes(p.id) ? 'turn' : ''} ${p.connected ? '' : 'away'} ${p.tell ? 'tell' : ''}" style="left:${x}%;top:${y}%">
-      <span class="who" style="background:${TEAM_COLOURS[p.team]}">${p.seat + 1}. ${esc(p.name)}</span>${p.connected ? '' : '<small>(away)</small>'}
-      <div class="backs">${'<i class="back"></i>'.repeat(p.cards)}</div></div>`;
+      <span class="who" style="background:${TEAM_COLOURS[p.team]}">${p.seat + 1}. ${esc(p.name)}</span>${p.connected ? '' : '<small>(away)</small>'}</div>`;
   }).join('');
   const busy = S.turnIds.map((id) => S.players.find((p) => p.id === id));
   const gone = busy.filter((p) => !p.connected), turn = gone[0] || busy[0] || { name: '', connected: true };
@@ -212,7 +247,7 @@ function render() {
     : `<div><div class="big">Round ${S.round}</div><p>${names(busy)} ${busy.length === 1 ? 'is' : 'are'} choosing a card${S.movers > 1 ? `. ${S.movers} cards are moving round the table.` : ''}</p></div>`;
   if (banner) centre = `<div><div class="big">${{ jackpot: 'JACKPOT!', 'suspect-right': 'Caught!', 'suspect-wrong': 'Cards shown', 'jackpot-wrong': 'No jackpot' }[banner.type] || `Round ${S.round}`}</div><p>${esc(describe(banner))}</p>
     ${banner.hand ? `<div class="reveal">${banner.hand.map((c) => `<div class="card">${shapeSvg(c.shape)}</div>`).join('')}</div>` : ''}</div>`;
-  app.innerHTML = `<div class="tablewrap ${n > 8 ? 'many' : ''}" id="table"><div class="felt">${centre}</div>${seats}<i id="fly"></i></div>
+  app.innerHTML = `<div class="tablewrap ${n > 8 ? 'many' : ''}" id="table"><div class="stage"><div class="felt felt-center">${centre}</div>${chairs}${seats}<i id="fly"></i></div></div>
     <aside>${leaderboard()}
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         ${S.phase === 'playing' ? gone.map((p, i) => `<button ${i ? '' : 'id="passfor"'} data-passfor="${p.id}">Pass a card for ${esc(p.name)}</button>`).join('') : ''}
@@ -226,7 +261,7 @@ function render() {
   document.getElementById('reset').onclick = () => (S.phase === 'over' || confirm('End this game and go back to the lobby?')) && api.send({ t: 'reset' });
 }
 
-// Seat 1 at the top, then clockwise. Returned as percentages of the table area.
+// Seat 1 at the top, then clockwise. Returned as percentages of the square table stage.
 function pos(seat, n, rx = 42, ry = 42) {
   const a = -Math.PI / 2 + (seat / n) * 2 * Math.PI;
   return [50 + rx * Math.cos(a), 50 + ry * Math.sin(a)];
@@ -237,7 +272,7 @@ function fly(fromId, toId) {
   if (!el || !S) return;
   const n = S.players.length, a = S.players.find((p) => p.id === fromId), b = S.players.find((p) => p.id === toId);
   if (!a || !b) return;
-  const [x1, y1] = pos(a.seat, n), [x2, y2] = pos(b.seat, n);
+  const [x1, y1] = pos(a.seat, n, 21, 21), [x2, y2] = pos(b.seat, n, 21, 21);
   el.style.transition = 'none'; el.style.left = x1 + '%'; el.style.top = y1 + '%'; el.style.display = 'block';
   el.getBoundingClientRect(); // apply the start position before animating
   el.style.transition = ''; el.style.left = x2 + '%'; el.style.top = y2 + '%';
@@ -249,11 +284,17 @@ function renderLobby() {
   if (document.activeElement && document.activeElement.matches('[data-setup]')) return;
   const opt = (key, list, label) => `<select data-setup="${key}" ${key === 'target' ? 'id="target"' : ''}>${list.map((n) => `<option value="${n}" ${n === S.setup[key] ? 'selected' : ''}>${label(n)}</option>`).join('')}</select>`;
   app.style.gridTemplateColumns = '1fr';
-  const n = S.seats.length, seated = S.seats.filter((x) => x.id).length;
+  const n = S.seats.length, seated = S.seats.filter((x) => x.id).length, cSize = chairSize(n);
   const size = (team) => S.players.filter((p) => p.team === team).length;
-  // The table as it will be: numbered seats, partners opposite, open seats dashed.
+  // The table as it will be: real leather chairs pulled up for seated players, slightly pulled back for open seats.
+  const chairs = S.seats.map((x) => {
+    const deg = (x.seat / n) * 360;
+    const r = x.id ? 33 : 35.5;
+    const [cx, cy] = pos(x.seat, n, r, r);
+    return `<div class="chair-slot ${x.id ? '' : 'open'}" style="left:${cx}%;top:${cy}%;--deg:${deg}deg;--chair:${cSize}"><img src="/chair.png" alt=""></div>`;
+  }).join('');
   const seats = S.seats.map((x) => {
-    const [px, py] = pos(x.seat, n, 39, 40), p = S.players.find((q) => q.id === x.id), c = TEAM_COLOURS[x.team];
+    const [px, py] = pos(x.seat, n, 40.5, 40.5), p = S.players.find((q) => q.id === x.id), c = TEAM_COLOURS[x.team];
     return p ? `<div class="seat" style="left:${px}%;top:${py}%"><span class="who" style="background:${c}">${x.seat + 1}. ${esc(p.name)}</span>
         <small>Team ${x.team} · ${size(x.team) === 2 ? 'pair complete' : 'needs a partner'}</small>
         <button class="quiet" data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">Remove</button></div>`
@@ -266,9 +307,9 @@ function renderLobby() {
     <div><h1>JACKPOT</h1><div class="qr"><img src="/qr.svg${S.code ? `?room=${S.code}` : ''}" alt="QR code to join"></div><div class="url">${S.code ? `${esc(location.host)}<br>Code <b class="code">${esc(S.code)}</b>` : esc(S.joinUrl.replace('http://', '').replace(/\/$/, ''))}</div>
       <p style="font-size:15px">${S.code ? 'Scan with your phone camera, or open the address and type the code.' : 'Scan with your phone camera. Your phone must be on the same Wi-Fi as this screen.'}</p>
       <p style="font-size:15px"><a href="/rules" target="_blank" rel="noopener" style="color:inherit">How to play</a></p></div>
-    <div class="tablewrap lobby-table ${n > 8 ? 'many' : ''}" id="table"><div class="felt"><div><div class="big">${seated} of ${n} seated</div>
+    <div class="tablewrap lobby-table ${n > 8 ? 'many' : ''}" id="table"><div class="stage"><div class="felt felt-center"><div><div class="big">${seated} of ${n} seated</div>
       <p>Partners pick the same team and sit opposite each other.${n > 7 ? ` At this size ${Math.floor(n / 4)} cards move round the table at once.` : ''}</p>
-      ${loose.length ? `<div class="loose">No team yet: ${loose.map((p) => `${esc(p.name)} <button class="quiet" data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">Remove</button>`).join(' ')}</div>` : ''}</div></div>${seats}</div>
+      ${loose.length ? `<div class="loose">No team yet: ${loose.map((p) => `${esc(p.name)} <button class="quiet" data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">Remove</button>`).join(' ')}</div>` : ''}</div></div>${chairs}${seats}</div></div>
     <div class="panel rail"><h2>Game setup</h2>
       <label>Teams ${opt('teams', [2, 3, 4, 5, 6, 7, 8], (k) => `${k} teams (${k * 2} players)`)}</label>
       <label>Play to ${opt('target', [3, 5, 7], (k) => `${k} points (${LETTERS.slice(0, k)})`)}</label>
