@@ -306,37 +306,14 @@ test('only the machine running the game counts as the host screen', () => {
   assert.ok(!isThisMachine(undefined, nics));
 });
 
-test('big tables: one moving card for every four players, evenly spaced', () => {
-  for (const [n, m] of [[4, 1], [6, 1], [8, 2], [12, 3], [16, 4]]) {
+test('big tables: one moving card at a time, one shape per player', () => {
+  for (const n of [4, 6, 8, 12, 16]) {
     const g = lobby(n, 21);
     assert.ok(G.startGame(g).ok, `${n} players can start`);
     const five = g.seats.map((id, i) => (g.hands[id].length === 5 ? i : -1)).filter((i) => i >= 0);
-    assert.strictEqual(five.length, m, `${n} players: ${m} hold five`);
-    const gaps = five.map((s, k) => (five[(k + 1) % m] - s + n) % n || n);
-    assert.ok(gaps.every((d) => d >= Math.floor(n / m)), `${n} players: spaced ${gaps}`);
+    assert.strictEqual(five.length, 1, `${n} players: exactly 1 holds five`);
     assert.strictEqual(new Set(Object.values(g.hands).flat().concat(g.aside).map((c) => c.shape)).size, n, 'one shape per player');
     for (const id of g.seats) assert.strictEqual(G.partnerOf(g, G.partnerOf(g, id)), id);
     G.checkInvariants(g);
   }
-});
-
-test('big tables: you cannot pass into a hand that already holds five', () => {
-  const g = lobby(8, 4);
-  G.startGame(g);
-  const first = g.seats.findIndex((id) => g.hands[id].length === 5);
-  // Walk one extra card round until it sits right behind the other.
-  let seat = first;
-  while (g.hands[g.seats[(seat + 1) % 8]].length === 4) {
-    const id = g.seats[seat];
-    assert.ok(G.pass(g, id, g.hands[id][0].id).ok);
-    seat = (seat + 1) % 8;
-    if (g.hands[g.seats[(seat + 1) % 8]].length === 5) break;
-  }
-  const behind = g.seats[seat], ahead = g.seats[(seat + 1) % 8];
-  assert.strictEqual(g.hands[behind].length, 5);
-  assert.strictEqual(g.hands[ahead].length, 5);
-  assert.match(G.pass(g, behind, g.hands[behind][0].id).error, /has to pass a card on first/);
-  assert.ok(G.pass(g, ahead, g.hands[ahead][0].id).ok, 'the one in front passes');
-  assert.ok(G.pass(g, behind, g.hands[behind][0].id).ok, 'then the one behind can');
-  G.checkInvariants(g);
 });

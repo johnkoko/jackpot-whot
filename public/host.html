@@ -374,7 +374,7 @@ function renderLobby() {
   const loose = S.players.filter((p) => !p.team);
   const hasBots = S.players.some((p) => p.bot);
   overlay.innerHTML = `<div class="felt felt-center"><div><div class="big">${seated} of ${n} seated</div>
-      <p>Partners pick the same team and sit opposite each other.${n > 7 ? ` At this size ${Math.floor(n / 4)} cards move round the table at once.` : ''}</p>
+      <p>Partners pick the same team and sit opposite each other.</p>
       ${loose.length ? `<div class="loose">No team yet: ${loose.map((p) => `${esc(p.name)} <button class="quiet" data-kick="${p.id}" aria-label="Remove ${esc(p.name)}">Remove</button>`).join(' ')}</div>` : ''}</div></div>${chairs}${seats}`;
   app.innerHTML = `<div class="lobby">
     <div><h1>JACKPOT</h1><div class="qr"><img src="/qr.svg${S.code ? `?room=${S.code}` : ''}" alt="QR code to join"></div><div class="url">${S.code ? `${esc(location.host)}<br>Code <b class="code">${esc(S.code)}</b>` : esc(S.joinUrl.replace('http://', '').replace(/\/$/, ''))}</div>

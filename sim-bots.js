@@ -132,7 +132,7 @@ const until = async (fn, what) => {
   for (const b of bots) if (JSON.stringify(b.state.teams) !== ref) fail(`${b.name} disagrees on the scores`);
   const ids = bots.flatMap((b) => b.state.you.hand.map((c) => c.id));
   if (new Set(ids).size !== ids.length) fail('same card on two phones');
-  const movers = Math.max(1, Math.floor(N / 4)); // one moving card for every four players
+  const movers = 1; // one moving card at a time
   if (ids.length !== N * 4 + movers) fail(`phones hold ${ids.length} cards, expected ${N * 4 + movers}`);
   const serverErrors = [host, ...bots].flatMap((c) => c.errors).filter((e) => e.startsWith('Server error'));
   if (serverErrors.length) fail(serverErrors[0]);

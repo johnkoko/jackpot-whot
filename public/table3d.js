@@ -368,11 +368,42 @@ export function createTable3D(stageEl) {
     return n <= 8 ? 1.0 : n <= 12 ? 0.78 : 0.62;
   }
 
+  function setHandFan(hg, seat, n, count) {
+    if (hg.children.length !== count) {
+      while (hg.children.length) hg.remove(hg.children[0]);
+      for (let k = 0; k < count; k++) hg.add(makeCardMesh());
+    }
+    const a = seatAngle(seat, n);
+    const hp = seatWorldPos(seat, n, TABLE_R - 0.62, TABLE_Y + 0.015);
+    hg.position.copy(hp);
+    hg.rotation.y = -a;
+    hg.scale.setScalar(handScale(n));
+    const spread = count > 1 ? Math.min(0.46, (count - 1) * 0.13) : 0;
+    hg.children.forEach((card, k) => {
+      const frac = count > 1 ? k / (count - 1) - 0.5 : 0;
+      card.position.set(frac * 0.56, k * 0.003, Math.abs(frac) * 0.06);
+      card.rotation.y = -frac * spread;
+    });
+  }
+
+  function clearFlights() {
+    while (activeFlights.length) {
+      const f = activeFlights.pop();
+      flyingGroup.remove(f.mesh);
+    }
+  }
+
   function rebuildSeats(list, lobbyFlag) {
+    const wasLobby = isLobby;
     isLobby = lobbyFlag;
     const n = list.length;
     const prevN = seatData.length;
     seatData = list;
+    if (wasLobby !== isLobby || prevN !== n) {
+      clearFlights();
+      lobbyHolder = 0;
+      lobbyTimer = 0;
+    }
 
     if (prevN !== n) {
       while (chairsGroup.children.length) chairsGroup.remove(chairsGroup.children[0]);
@@ -390,7 +421,6 @@ export function createTable3D(stageEl) {
     }
 
     const cs = chairScale(n);
-    const hs = handScale(n);
     for (let i = 0; i < n; i++) {
       const s = list[i];
       const ch = chairMeshes[i];
@@ -402,37 +432,25 @@ export function createTable3D(stageEl) {
       ch.scale.setScalar(cs);
       ch.userData.setVisual(s.occupied, s.away, s.isTurn);
 
-      // Rebuild face-down card fan on the velvet felt
-      const hg = handGroups[i];
-      const count = isLobby ? 4 : (s.cards || 0);
-      if (hg.children.length !== count) {
-        while (hg.children.length) hg.remove(hg.children[0]);
-        for (let k = 0; k < count; k++) hg.add(makeCardMesh());
-      }
-      const hp = seatWorldPos(s.seat, n, TABLE_R - 0.62, TABLE_Y + 0.015);
-      hg.position.copy(hp);
-      hg.rotation.y = -a;
-      hg.scale.setScalar(hs);
-      const spread = count > 1 ? Math.min(0.46, (count - 1) * 0.13) : 0;
-      hg.children.forEach((card, k) => {
-        const frac = count > 1 ? k / (count - 1) - 0.5 : 0;
-        card.position.set(frac * 0.56, k * 0.003, Math.abs(frac) * 0.06);
-        card.rotation.y = -frac * spread;
-      });
+      // In the lobby, mirror real gameplay: one seat holds 5 cards at a time, all others hold 4.
+      const count = isLobby ? (activeFlights.length === 0 && i === lobbyHolder % n ? 5 : 4) : (s.cards || 0);
+      setHandFan(handGroups[i], s.seat, n, count);
     }
   }
 
   function launchPass(fromSeat, toSeat, dur = 0.62) {
     const n = seatData.length;
     if (!n) return;
+    // Only one card moves at a time.
+    clearFlights();
     const mesh = makeCardMesh();
     mesh.scale.setScalar(handScale(n));
     flyingGroup.add(mesh);
     activeFlights.push({ mesh, fromSeat, toSeat, t: 0, dur });
   }
 
-  // Ambient lobby card-passing timer (face-down card gliding clockwise from seat to seat)
-  let lobbyPassSeat = 0;
+  // Ambient lobby card-passing state: follows real gameplay (one seat holds 5, passes 1 clockwise to the next).
+  let lobbyHolder = 0;
   let lobbyTimer = 0;
 
   // Project 3D seat anchors onto 2D HTML labels
@@ -509,19 +527,22 @@ export function createTable3D(stageEl) {
       ch.rotation.y = s.tell && !reduced ? baseRot + Math.sin(ts * 0.018) * 0.16 : baseRot;
     }
 
-    // Ambient lobby face-down card passing
-    if (isLobby && seatData.length >= 4 && !reduced) {
+    // Ambient lobby face-down card passing: one card moves at a time, following clockwise gameplay.
+    if (isLobby && seatData.length >= 4 && activeFlights.length === 0 && !reduced) {
       lobbyTimer += dt;
-      if (lobbyTimer >= 1.55) {
+      if (lobbyTimer >= 1.1) {
         lobbyTimer = 0;
-        const from = lobbyPassSeat % seatData.length;
-        const to = (from + 1) % seatData.length;
-        lobbyPassSeat = to;
+        const n = seatData.length;
+        const from = lobbyHolder % n;
+        const to = (from + 1) % n;
+        lobbyHolder = to;
+        // Passer drops from 5 to 4 while the single card is in flight
+        setHandFan(handGroups[from], seatData[from].seat, n, 4);
         launchPass(from, to, 0.72);
       }
     }
 
-    // Animate flying 3D cards along parabolic arcs over the velvet felt
+    // Animate the flying 3D card along a parabolic arc over the velvet felt
     const n = seatData.length;
     for (let i = activeFlights.length - 1; i >= 0; i--) {
       const f = activeFlights[i];
@@ -529,6 +550,10 @@ export function createTable3D(stageEl) {
       if (f.t >= 1) {
         flyingGroup.remove(f.mesh);
         activeFlights.splice(i, 1);
+        // In lobby, receiver now holds 5 cards until they pass it on
+        if (isLobby && handGroups[f.toSeat] && seatData[f.toSeat]) {
+          setHandFan(handGroups[f.toSeat], seatData[f.toSeat].seat, n, 5);
+        }
         continue;
       }
       // Ease in-out cubic

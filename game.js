@@ -9,8 +9,8 @@ const START_SUSPECTS = 3;
 const MAX_TEAMS = 8;
 
 // How many cards travel round the table at once: one for every four players.
-// A big table with a single moving card leaves almost everyone waiting.
-const moversFor = (n) => Math.max(1, Math.floor(n / 4));
+// One card moves round the table at a time, at every table size.
+const moversFor = () => 1;
 
 // Seats that may pass right now: they hold five cards and the next seat holds four.
 function ableSeats(g) {

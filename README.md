@@ -40,7 +40,7 @@ House rules for Jackpot differ from table to table. These are the ones built in.
 - There is one shape for each player, with five cards of each shape. A table of four plays with four shapes; a table of sixteen plays with sixteen.
 - Cards not dealt are set aside and come back into play through the swaps below.
 - A card passed straight on by two players in a row is one nobody wants. It is set aside and the next player gets a fresh card instead.
-- At tables of eight or more, several cards move at once (one for every four players), so nobody waits long.
+- One card moves round the table at a time, at every table size.
 
 **Jackpot**
 
