@@ -30,7 +30,7 @@ function rig(g, id) {
       if (j >= 0) { [hand[mineIdx], pile[j]] = [pile[j], hand[mineIdx]]; break; }
     }
   }
-  assert.strictEqual(all.length, g.seats.length * 5);
+  assert.strictEqual(all.length, g.seats.length * 6);
   return shape;
 }
 
@@ -98,7 +98,7 @@ test('a card passed straight on by two players in a row is swapped for a fresh o
   const d = g.seats[(g.turn + 1) % 4];
   const older = g.hands[c].find((x) => x.id !== r.event.cardId);
   assert.strictEqual(G.pass(g, c, older.id).event.swapped, false);
-  assert.strictEqual(G.pass(g, d, g.hands[d].find((x) => x.id !== older.id).id).event.swapped, false);
+  assert.strictEqual(G.pass(g, d, g.hands[d].find((x) => x.shape !== older.shape).id).event.swapped, false);
   G.checkInvariants(g);
 });
 
@@ -316,4 +316,34 @@ test('big tables: one moving card at a time, one shape per player', () => {
     for (const id of g.seats) assert.strictEqual(G.partnerOf(g, G.partnerOf(g, id)), id);
     G.checkInvariants(g);
   }
+});
+
+test('passed-twice swap never hands back the same shape and handles another card of the same shape', () => {
+  const g = lobby(4, 19);
+  G.startGame(g);
+  const s0 = g.seats[g.turn], s1 = g.seats[(g.turn + 1) % 4], s2 = g.seats[(g.turn + 2) % 4];
+  // Give s0 a circle and s1 a different circle so we can test passing the same shape (even a different card id).
+  const all = [...g.aside, ...g.seats.flatMap((id) => g.hands[id])];
+  const circles = all.filter((c) => c.shape === 'circle');
+  const others = all.filter((c) => c.shape !== 'circle');
+  // Arrange hands cleanly with valid card counts (24 total: 5, 4, 4, 4, and 7 aside with circles at the front).
+  g.hands[s0] = [circles[0], others[0], others[1], others[2], others[3]];
+  g.hands[s1] = [circles[1], others[4], others[5], others[6]];
+  g.hands[s2] = [others[7], others[8], others[9], others[10]];
+  g.hands[g.seats[(g.turn + 3) % 4]] = [others[11], others[12], others[13], others[14]];
+  // Put two circles at the front of g.aside to prove the swap skips them for a different shape.
+  g.aside = [circles[2], circles[3], circles[4], circles[5], others[15], others[16], others[17]];
+  g.lastIn = {}; g.chain = {};
+  G.checkInvariants(g);
+
+  // s0 passes circle[0] to s1
+  const p1 = G.pass(g, s0, circles[0].id);
+  assert.ok(p1.ok && !p1.event.swapped);
+  // s1 passes their OTHER circle (circle[1]) straight on to s2 -> still counts as passing circle twice!
+  const p2 = G.pass(g, s1, circles[1].id);
+  assert.ok(p2.ok && p2.event.swapped, 'passing another card of the same shape still swaps');
+  const received = g.hands[s2].find((c) => c.id === p2.event.cardId);
+  assert.notStrictEqual(received.shape, 'circle', 'fresh card from aside must not be another circle');
+  assert.strictEqual(g.aside[g.aside.length - 1].id, circles[1].id, 'discarded circle goes to the back of aside');
+  G.checkInvariants(g);
 });

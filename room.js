@@ -32,6 +32,7 @@ class Room {
     if (!snap) return;
     Object.assign(this.setup, snap.setup);
     this.design = snap.design; this.game = snap.game; this.nextId = snap.nextId; this.tokens = new Map(snap.tokens);
+    if (this.game && typeof this.game.rnd !== 'function') this.game.rnd = Math.random;
   }
 
   connected(id) { return isBot(id) || [...this.sockets].some((s) => s.playerId === id && s.open()); }

@@ -4,7 +4,7 @@
 // One shape per player, so sixteen shapes allow a table of sixteen.
 const SHAPES = ['circle', 'triangle', 'cross', 'square', 'star', 'heart', 'moon', 'diamond',
   'ring', 'arrow', 'bolt', 'house', 'drop', 'hourglass', 'tee', 'clover'];
-const CARDS_PER_SHAPE = 5;
+const CARDS_PER_SHAPE = 6;
 const START_SUSPECTS = 3;
 const MAX_TEAMS = 8;
 
@@ -147,8 +147,8 @@ function deal(g) {
   }
   g.aside = deck;
   g.turn = g.starter;
-  g.chain = {}; // card id -> times in a row it has been passed straight on
-  g.lastIn = {}; // player id -> the card they were last handed
+  g.chain = {}; // player id -> times in a row their last-received shape was passed straight on
+  g.lastIn = {}; // player id -> { id, shape } of the card they were last handed
   g.round += 1;
 }
 
@@ -170,17 +170,28 @@ const nameOf = (g, id) => g.players.find((p) => p.id === id)?.name;
 const partnerOf = (g, id) => g.seats[(seatOf(g, id) + g.seats.length / 2) % g.seats.length];
 
 // Swap up to k cards of one shape out of a hand for cards that were set aside.
+// Prefers other shapes and avoids accidentally dealing a new four-of-a-kind straight away.
 function swapOut(g, hand, shape, k) {
-  g.aside = shuffle(g.aside, g.rnd);
-  g.aside.sort((a, b) => (a.shape === shape) - (b.shape === shape)); // other shapes first
-  const incoming = g.aside.splice(0, k);
+  const candidates = shuffle(g.aside, g.rnd).sort((a, b) => (a.shape === shape) - (b.shape === shape));
+  const kept = hand.slice();
   const outgoing = [];
-  for (let n = 0; n < incoming.length; n++) {
-    const i = hand.findIndex((c) => c.shape === shape);
-    outgoing.push(hand.splice(i, 1)[0]);
+  for (let n = 0; n < k; n++) {
+    const i = kept.findIndex((c) => c.shape === shape);
+    if (i < 0) break;
+    outgoing.push(kept.splice(i, 1)[0]);
   }
-  hand.push(...incoming);
-  g.aside.push(...outgoing);
+  const incoming = [];
+  const remaining = candidates.slice();
+  for (let n = 0; n < outgoing.length && remaining.length; n++) {
+    // Pick a card that does not immediately give the hand four of a kind if possible.
+    let pickIdx = remaining.findIndex((c) => c.shape !== shape && !fourOfAKind([...kept, ...incoming, c]));
+    if (pickIdx < 0) pickIdx = remaining.findIndex((c) => c.shape !== shape);
+    if (pickIdx < 0) pickIdx = 0;
+    incoming.push(remaining.splice(pickIdx, 1)[0]);
+  }
+  hand.length = 0;
+  hand.push(...kept, ...incoming);
+  g.aside = [...remaining, ...outgoing];
 }
 
 function pass(g, id, cardId) {
@@ -196,23 +207,26 @@ function pass(g, id, cardId) {
   let [card] = hand.splice(i, 1);
   const toSeat = (seat + 1) % g.seats.length;
   const toId = g.seats[toSeat];
-  // A card passed straight on by two players in a row is a card nobody wants:
-  // it goes to the set-aside pile and the next player gets a fresh one instead.
-  const count = (g.lastIn[id] === card.id ? g.chain[card.id] || 0 : 0) + 1;
-  if (g.lastIn[id]) delete g.chain[g.lastIn[id]]; // whatever they were handed is no longer "straight on"
+  // A card (or the same shape just handed to you) passed straight on by two players in a row
+  // is one nobody wants: it goes to the back of the set-aside pile and the next player gets
+  // the oldest card of a different shape instead, so the same shape never bounces right back.
+  const prevIn = g.lastIn[id];
+  const sameAsReceived = prevIn && (prevIn.id === card.id || prevIn.shape === card.shape);
+  const count = (sameAsReceived ? (g.chain[id] || 0) : 0) + 1;
   delete g.lastIn[id];
-  delete g.chain[card.id];
+  delete g.chain[id];
   let swapped = false;
-  if (count < 2) g.chain[card.id] = count;
-  else {
-    const j = Math.floor(g.rnd() * g.aside.length);
+  if (count >= 2) {
+    let j = g.aside.findIndex((c) => c.shape !== card.shape);
+    if (j < 0) j = 0;
     const fresh = g.aside.splice(j, 1)[0];
     g.aside.push(card);
     card = fresh;
     swapped = true;
   }
   g.hands[toId].push(card);
-  g.lastIn[toId] = card.id;
+  g.lastIn[toId] = { id: card.id, shape: card.shape };
+  g.chain[toId] = swapped ? 0 : count;
   const able = ableSeats(g);
   g.turn = able.includes(toSeat) ? toSeat : able[0];
   for (const t of Object.keys(g.suspectWait || {})) g.suspectWait[t] = Math.max(0, g.suspectWait[t] - 1);
@@ -259,6 +273,8 @@ function jackpot(g, id) {
     // Only the winning hand changes: three of its matching cards are swapped for
     // set-aside cards. Everyone else keeps their cards and the turn stays put.
     swapOut(g, g.hands[partner], shape, 3);
+    delete g.lastIn[partner];
+    delete g.chain[partner];
     g.round += 1;
   }
   return { ok: true, event };
@@ -290,6 +306,8 @@ function suspect(g, id, targetId) {
   // They cannot: two of their matching cards are swapped for cards that were set aside.
   const most = Object.values(byShape).sort((a, b) => b.length - a.length)[0][0].shape;
   swapOut(g, hand, most, 2);
+  delete g.lastIn[targetId];
+  delete g.chain[targetId];
   return { ok: true, event: { type: 'suspect-right', caller: id, target: targetId, team } };
 }
 
@@ -302,7 +320,8 @@ function checkInvariants(g) {
   if (all.length !== n * CARDS_PER_SHAPE) throw new Error(`card count ${all.length}, expected ${n * CARDS_PER_SHAPE}`);
   if (ids.size !== all.length) throw new Error('duplicate card');
   const m = moversFor(n);
-  if (g.aside.length !== n - m) throw new Error(`aside has ${g.aside.length}, expected ${n - m}`);
+  const expectedAside = n * (CARDS_PER_SHAPE - 4) - m;
+  if (g.aside.length !== expectedAside) throw new Error(`aside has ${g.aside.length}, expected ${expectedAside}`);
   const sizes = g.seats.map((id) => g.hands[id].length);
   if (sizes.some((k) => k !== 4 && k !== 5)) throw new Error(`hand sizes ${sizes}`);
   if (sizes.filter((k) => k === 5).length !== m) throw new Error(`${sizes.filter((k) => k === 5).length} players hold five, expected ${m}`);
