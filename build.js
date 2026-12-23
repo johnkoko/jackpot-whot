@@ -14,5 +14,8 @@ for (const f of fs.readdirSync(pub)) {
     fs.writeFileSync(path.join(dist, out), html);
   } else fs.copyFileSync(path.join(pub, f), path.join(dist, out));
 }
+for (const f of ['three.module.js', 'three.core.js']) {
+  fs.copyFileSync(path.join(__dirname, 'node_modules', 'three', 'build', f), path.join(dist, f));
+}
 fs.writeFileSync(path.join(dist, 'config.js'), 'window.JACKPOT_ONLINE = true; // games have a code\n');
 console.log('Built dist/', site ? `for ${site}` : '(no SITE_URL set)');

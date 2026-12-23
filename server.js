@@ -27,17 +27,25 @@ const room = new Room({
 
 const files = {
   '/': ['player.html', 'text/html; charset=utf-8'], '/host': ['host.html', 'text/html; charset=utf-8'], '/rules': ['rules.html', 'text/html; charset=utf-8'],
-  '/cards.js': ['cards.js', 'text/javascript'], '/config.js': ['config.js', 'text/javascript'],
+  '/cards.js': ['cards.js', 'text/javascript'], '/config.js': ['config.js', 'text/javascript'], '/table3d.js': ['table3d.js', 'text/javascript'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'], '/icon-180.png': ['icon-180.png', 'image/png'],
   '/icon-192.png': ['icon-192.png', 'image/png'], '/icon-512.png': ['icon-512.png', 'image/png'],
   '/share.png': ['share.png', 'image/png'], '/site.webmanifest': ['site.webmanifest', 'application/manifest+json'],
   '/table-velvet.jpg': ['table-velvet.jpg', 'image/jpeg'], '/chair.png': ['chair.png', 'image/png'],
+};
+const threeFiles = {
+  '/three.module.js': 'three.module.js',
+  '/three.core.js': 'three.core.js',
 };
 const server = http.createServer(async (req, res) => {
   const url = req.url.split('?')[0];
   if (url === '/qr.svg') {
     res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' });
     return res.end(await QRCode.toString(joinUrl(), { type: 'svg', margin: 1 }));
+  }
+  if (threeFiles[url]) {
+    res.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'public, max-age=86400' });
+    return res.end(fs.readFileSync(path.join(__dirname, 'node_modules', 'three', 'build', threeFiles[url])));
   }
   const f = files[url];
   if (!f) { res.writeHead(404); return res.end('Not found'); }

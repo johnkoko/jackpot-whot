@@ -26,6 +26,7 @@
   },
   "devDependencies": {
     "playwright-core": "^1.66.1",
+    "three": "^0.188.0",
     "wrangler": "^4.177.0"
   },
   "private": true,
