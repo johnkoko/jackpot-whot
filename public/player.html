@@ -190,8 +190,9 @@ if (ONLINE && ROOM.length !== 5) {
     <input id="code" maxlength="5" placeholder="e.g. K7QRM" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(bad)}" style="text-transform:uppercase;letter-spacing:4px">
     <div class="err">${bad ? `There is no game with the code ${esc(bad)}. Check the code on the host screen.` : ''}</div>
     <button id="go">Find the game</button>
-    <p class="hint">The code is on the host screen, under the QR code. Scanning the QR code skips this step.</p>
-    <p class="hint"><a href="/host">Start a new game on this screen</a> · <a href="/rules">How to play</a></p>`;
+    <p class="hint">The 5-character code is on the host screen under the QR code. Scanning the QR code skips this step.</p>
+    <a href="/host" style="display:block;text-align:center;text-decoration:none;padding:13px;border-radius:8px;border:1.5px solid rgba(212,175,95,.55);background:rgba(36,17,16,.85);color:#fbf5e6;font-weight:700;margin-top:6px">Host a new game</a>
+    <p class="hint" style="text-align:center"><a href="/rules">How to play</a></p>`;
   const go = () => {
     const code = cleanCode(document.getElementById('code').value);
     if (code.length !== 5) { app.querySelector('.err').textContent = 'The code is five letters and numbers.'; return; }

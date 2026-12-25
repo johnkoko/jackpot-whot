@@ -149,10 +149,32 @@
   #switch button { background: #333; color: #fff; border-radius: 999px; padding: 6px 14px; font-size: 18px; box-shadow: none; }
   #log { font-size: 15px; display: grid; gap: 8px; }
   #log div:first-child { font-weight: 700; color: var(--gold); }
-  .gate { max-width: 420px; margin: auto; display: grid; gap: 14px; text-align: center; }
-  .gate input { font: inherit; font-size: 24px; letter-spacing: 6px; text-align: center; padding: 12px; border: 2px solid var(--ink); border-radius: 6px; background: var(--cream); color: var(--ink); }
+  .gate { width: min(100%, 400px); margin: auto; display: grid; gap: 14px; text-align: center; min-width: 0; }
+  .gate h1 { font-size: clamp(28px, 8vw, 44px); letter-spacing: 4px; margin: 0; }
+  .gate input { width: 100%; min-width: 0; font: inherit; font-size: 22px; letter-spacing: 4px; text-align: center; padding: 12px; border: 2px solid var(--ink); border-radius: 6px; background: var(--cream); color: var(--ink); }
   .gate .err { color: var(--red); font-weight: 700; margin: 0; }
-  .gate small { opacity: .8; font-size: 15px; }
+  .gate small { opacity: .8; font-size: 14px; }
+  @media (max-width: 960px) {
+    html, body { height: auto; overflow-x: hidden; }
+    #app { height: auto; min-height: 100dvh; grid-template-columns: 1fr !important; padding: 16px 14px 76px; gap: 16px; }
+    .lobby { grid-template-columns: 1fr; height: auto; gap: 16px; }
+    .lobby > div:first-child { text-align: center; }
+    .lobby h1 { font-size: 30px; letter-spacing: 4px; }
+    .qr { max-width: 200px; margin: 0 auto; padding: 10px; }
+    .url { font-size: 16px; }
+    .url .code { font-size: 28px; }
+    .tablewrap, .lobby .tablewrap { height: min(92vw, 460px); }
+    .stage { width: 100%; height: 100%; max-width: 460px; max-height: 460px; }
+    .seat { width: 104px; }
+    .seat .who { font-size: 12px; padding: 4px 8px; }
+    .seat small { font-size: 10px; }
+    .view-bar { right: 8px; top: 8px; padding: 3px; gap: 2px; }
+    .view-bar button { padding: 4px 8px; font-size: 11px; }
+    .orbit-hint { left: 8px; top: 8px; font-size: 10px; }
+    aside { overflow: visible; }
+    #switch { left: 50%; transform: translateX(-50%); bottom: 10px; font-size: 13px; padding: 4px 6px; gap: 8px; }
+    #switch button { padding: 4px 10px; font-size: 16px; }
+  }
   @media (prefers-reduced-motion: reduce) { #fly { transition: none; } .seat.tell .who { animation: none; } }
 </style>
 </head>
